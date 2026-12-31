@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060d14">
+  <meta name="description" content="Can a language model control a simulated tokamak plasma? Explore FUABench, replay the experiments, and compare GPT, DeepSeek and task-specific reinforcement learning controllers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FUABench — Can an LLM control plasma?">
+  <meta property="og:description" content="An interactive benchmark for direct, closed-loop control of simulated tokamak plasmas. Four tasks, seven voltage channels and a one-millisecond simulation step.">
+  <meta property="og:url" content="https://xinzhuai-opensource.github.io/FUABench/">
+  <meta property="og:image" content="https://xinzhuai-opensource.github.io/FUABench/assets/art/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="canonical" href="https://xinzhuai-opensource.github.io/FUABench/">
+  <meta property="og:image:alt" content="FUABench and an illustrated tokamak cutaway with a luminous plasma ring.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://xinzhuai-opensource.github.io/FUABench/assets/art/share.png">
+  <title>FUABench — Fusion Use Agent Benchmark</title>
+  <link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/art/cutaway.webp" fetchpriority="high">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="explorer.css">
+  <script defer src="assets/data/index.js"></script>
+  <script defer src="assets/data/intervals.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="surface.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="decision.js"></script>
+  <script defer src="results.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Skip to content</a>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <filter id="wordmark-key" color-interpolation-filters="sRGB" x="-1%" y="-1%" width="102%" height="102%">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  3 4 1 0 -1.62"/>
+    </filter>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11z"/><path d="M13 2.5v6h6.5M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10L3 7m9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.8a1 1 0 0 1 1.5-.9L20 11.1a1 1 0 0 1 0 1.8L7.5 20.1a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5v14l10-7Z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7.5 16v-4M13 16V5M18.5 16V9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2.5v13M7 10.5l5 5 5-5M4 15v4.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.8 5V4a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h.7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01" stroke-width="2.1"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 5H3v8h5a6 6 0 0 1-5 5v2c5-1 7-4 7-8zm11 0h-7v8h5a6 6 0 0 1-5 5v2c5-1 7-4 7-8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M1 12h5l3-10 5 20 3-10h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </defs>
+</svg>
+<header class="mast" id="mast">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#overview" aria-label="FUABench home"><img src="assets/brand/FUABench.png" alt="FUABench" width="410" height="84"></a>
+    <nav aria-label="Main navigation" id="nav">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#replay">Replay</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#team">Team</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn slim outline" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" aria-label="Read the paper (opens in a new tab)">Read paper <svg class="ic"><use href="#i-ext"/></svg></a>
+      <button class="icon-button" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="page-progress" aria-hidden="true"></div>
+</header>
+<main id="content">
+  <section class="hero" id="overview" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true"><div class="grid-haze"></div><canvas id="space"></canvas></div>
+    <div class="wrap stage">
+      <div class="hero-copy">
+        <div class="overline"><span class="emitter" aria-hidden="true"></span>Fusion Use Agent Benchmark</div>
+        <h1 id="hero-title">Can an LLM<br>control <em>plasma?</em></h1>
+        <p>FUABench tests whether language models can steer a simulated tokamak plasma by choosing voltages for seven control channels.</p>
+        <div class="actions">
+          <a class="btn primary" href="#instrument" id="hero-play"><svg class="ic"><use href="#i-play"/></svg>Replay a shot</a>
+          <a class="btn outline" href="#results">Explore results<svg class="ic"><use href="#i-down"/></svg></a>
+        </div>
+      </div>
+      <figure class="scene" id="scene" aria-label="Interactive tokamak illustration">
+        <div id="machine" class="machine">
+          <div class="orbital" aria-hidden="true"></div>
+          <div class="layers">
+            <img class="model current" width="1820" height="1560" src="assets/art/cutaway.webp" alt="Conceptual tokamak cutaway showing the central solenoid and the glowing ring of plasma" fetchpriority="high">
+            <img class="model" width="1820" height="1560" src="assets/art/flux.webp" alt="Conceptual view of plasma inside a toroidal field" aria-hidden="true" fetchpriority="low">
+            <img class="model" width="1645" height="1410" src="assets/art/coils.webp" alt="Conceptual view of the outer field coils surrounding the vessel" aria-hidden="true" fetchpriority="low">
+            <canvas id="particles" aria-hidden="true"></canvas>
+            <div id="pins"></div>
+          </div>
+        </div>
+        <figcaption class="scene-controls">
+          <div id="views" class="segmented" role="group" aria-label="Illustration view">
+            <button aria-pressed="true">Cutaway</button><button aria-pressed="false">Plasma</button><button aria-pressed="false">Coils</button>
+          </div>
+          <button class="icon-button small" id="motion" aria-label="Pause background motion" title="Pause background motion"><svg class="ic"><use href="#i-pause"/></svg></button>
+        </figcaption>
+        <div class="annotation" id="annotation" hidden>
+          <button aria-label="Close annotation" class="icon-button small"><svg class="ic"><use href="#i-close"/></svg></button>
+          <div class="mono">Concept illustration</div><h3></h3><p></p>
+        </div>
+      </figure>
+    </div>
+    <div class="wrap">
+      <dl class="numbers">
+        <div><dt>Main episodes</dt><dd>432</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-episodes"></g></svg></div>
+        <div><dt>Control tasks</dt><dd>4</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-tasks"></g></svg></div>
+        <div><dt>Voltage channels</dt><dd>7</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-channels"></g></svg></div>
+        <div><dt>Simulation step</dt><dd>1<span> ms</span></dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-step"></g></svg></div>
+      </dl>
+    </div>
+  </section>
+  <noscript><div class="wrap fallback">JavaScript is required for interactive replays. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">Read the paper</a> or <a href="assets/data/FUABench-episodes.csv">download the episode data</a>.</div></noscript>
+
+  <section class="section replay" aria-labelledby="replay-title" id="replay">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span>01</span> Episode replay</div>
+          <h2 id="replay-title">Inside a discharge<span>.</span></h2>
+          <p>Choose a task. Scrub through a recorded simulation to see how the plasma responded to the agent’s voltage requests.</p>
+        </div>
+        <button class="btn outline slim" data-library><svg class="ic"><use href="#i-grid"/></svg>Browse 576 episodes</button>
+      </div>
+      <div id="task-tabs" class="task-tabs" role="group" aria-label="Featured episodes by task">
+        <button aria-pressed="true"><span>T1</span>Axis &amp; current</button>
+        <button aria-pressed="false"><span>T2</span>Fixed shape</button>
+        <button aria-pressed="false"><span>T3</span>Four X-points</button>
+        <button aria-pressed="false"><span>T4</span>Ramp &amp; flat-top</button>
+      </div>
+      <div class="instrument" id="instrument" aria-label="Episode player">
+        <div class="run-title">
+          <div>
+            <div class="run-id" id="run-id"></div>
+            <p id="run-goal"></p>
+          </div>
+          <div class="run-q"><span id="run-q"></span><small>Joint tracking</small></div>
+        </div>
+        <div class="player-body" id="player-body">
+          <div class="plasma-panel">
+            <div class="panel-top"><h3>Plasma boundary <button class="surface-open" id="surface-open" title="Open the 3D plasma view" aria-haspopup="dialog" aria-controls="surface" disabled><svg class="ic"><use href="#i-cube"/></svg>3D</button></h3><span class="mono" id="time-readout"></span></div>
+            <div class="geometry-wrap"><canvas id="geometry" role="img" aria-label="Recorded radial and vertical plasma boundary, in metres"></canvas></div>
+            <div class="legend geometry-key"><span><i></i>Current</span><span class="initial"><i></i>Initial</span><span id="geom-special"></span></div>
+          </div>
+          <div class="plot-stack">
+            <div class="trace-panel">
+              <div class="panel-top">
+                <label class="select-label trace-picker"><span class="sr-only">Signal</span><select id="signal"></select></label>
+                <span class="trace-value" id="trace-value"></span>
+              </div>
+              <div class="trace-wrap"><canvas id="trace" role="img" aria-label="Simulated signal over the episode. Use the time slider below to move between samples."></canvas></div>
+              <div class="legend chart-key" id="chart-key"></div>
+            </div>
+            <div class="voltage-panel">
+              <div class="panel-top"><h3>Voltage requests <small>(V)</small></h3><span class="mono" id="request-caption">Select a channel</span></div>
+              <div id="voltages" role="group" aria-label="Plot a requested voltage"></div>
+            </div>
+          </div>
+        </div>
+        <div class="player-error" role="alert" hidden id="player-error">The local trace could not be loaded. Keep the assets folder next to index.html. <button id="retry">Try again</button></div>
+        <div id="playback" class="transport">
+          <button class="round" id="play" aria-label="Play episode" title="Play episode"><svg class="ic"><use href="#i-play"/></svg></button>
+          <button class="icon-button stepback" id="prev" aria-label="Previous millisecond" title="Previous millisecond"><svg class="ic"><use href="#i-step"/></svg></button>
+          <button class="icon-button" id="next" aria-label="Next millisecond" title="Next millisecond"><svg class="ic"><use href="#i-step"/></svg></button>
+          <div class="slider-wrap">
+            <input id="scrub" type="range" min="0" max="400" step="1" value="0" aria-label="Elapsed simulation time">
+          </div>
+          <output for="scrub" id="elapsed" class="mono"></output>
+          <label class="select-label speed"><span class="sr-only">Playback speed in simulated milliseconds per second</span><select id="speed" title="Simulated milliseconds per second"><option value="10">10 ms/s</option><option value="25" selected>25 ms/s</option><option value="50">50 ms/s</option><option value="100">100 ms/s</option></select></label>
+        </div>
+      </div>
+      <div class="below-player"><div><p id="run-note"></p><p id="series-note"></p></div><button id="run-csv" class="text-link"><svg class="ic"><use href="#i-download"/></svg>Trace CSV</button></div>
+    </div>
+  </section>
+
+  <section class="section method" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="eyebrow"><span>02</span> How it works</div>
+      <div class="split-heading">
+        <h2 id="method-title">One loop<span>.</span><br>Three ways to act<span>.</span></h2>
+        <p>The agent reads measurements and targets, then requests seven voltages. The simulation pauses while the agent reasons. Each valid request advances the plasma by one or more 1&nbsp;ms steps.</p>
+      </div>
+      <div class="method-diagram">
+        <ol class="flow" aria-label="Feedback loop">
+          <li><div class="flow-icon"><svg class="ic"><use href="#i-eye"/></svg></div><h3>Observe</h3><p>Read the targets, recent measurements and previous requests.</p></li>
+          <li><div class="flow-icon"><svg class="ic"><use href="#i-brain"/></svg></div><h3>Decide</h3><p>The language model chooses the voltages directly, without an external optimizer.</p></li>
+          <li><div class="flow-icon"><svg class="ic"><use href="#i-wave"/></svg></div><h3>Simulate</h3><p>The power supplies apply limits. The simulator computes the plasma response.</p></li>
+          <li><div class="flow-icon"><svg class="ic"><use href="#i-chart"/></svg></div><h3>Score</h3><p>A separate evaluator compares the true state with each target. The agent never sees the scores.</p></li>
+        </ol>
+        <div class="return-line" aria-hidden="true"><div></div><span>New measurements</span></div>
+      </div>
+      <div class="cadence">
+        <div class="cadence-intro">
+          <div class="segmented" id="protocol-demo" role="group" aria-label="Interaction protocol">
+            <button aria-pressed="true">A1</button><button aria-pressed="false">A2</button><button aria-pressed="false">A3</button>
+          </div>
+          <h3 id="protocol-title">Stepwise feedback</h3>
+          <p id="protocol-copy">The agent observes the plasma every millisecond and submits one voltage vector for the next step.</p>
+        </div>
+        <div class="timeline" id="timeline" role="img" aria-label="Protocol timeline"></div>
+      </div>
+      <p class="model-note"><svg class="ic"><use href="#i-info"/></svg><span>These experiments use the High-Fidelity Model (HFM) developed by ENN Fusion. Initial equilibria come from experimental discharges of the EXL-50U spherical tokamak. All agent control takes place in simulation.</span></p>
+      <article id="decision" aria-labelledby="decision-title">
+        <div class="decision-intro">
+          <div class="eyebrow"><span class="emitter"></span> One GPT decision · T3 · A1</div>
+          <h3 id="decision-title">Four X-points. One missed target<span>.</span></h3>
+          <p>At 286 ms the agent detects all four X-points, where contours of equal magnetic flux cross. Both pairs are close to their target positions. The secondary pair still misses its flux target.</p>
+          <div class="actions">
+            <button class="btn slim outline" id="inspect-case"><svg class="ic"><use href="#i-wave"/></svg>Inspect at 286 ms</button>
+            <a class="text-link" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">Appendix E <svg class="ic"><use href="#i-ext"/></svg></a>
+          </div>
+          <p class="note">Shot 21747_lin · Seed 20201 · High · xhigh</p>
+        </div>
+        <div class="decision-plot">
+          <div class="segmented" id="case-tabs" role="group" aria-label="Inspect a single decision">
+            <button aria-pressed="true">Observation</button><button aria-pressed="false">Request</button><button aria-pressed="false">Next step</button>
+          </div>
+          <div id="case-content" aria-live="polite" aria-atomic="true"><p class="note">Reading episode 024…</p></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section results" id="results" aria-labelledby="results-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span>03</span> Results explorer</div>
+          <h2 id="results-title">Where does control hold<span>?</span></h2>
+          <p>GPT holds steady targets for much of the discharge. Keeping four X-points in place and tracking a moving target prove harder.</p>
+        </div>
+        <a class="btn outline slim" href="assets/data/FUABench-episodes.csv" download="FUABench-episodes.csv"><svg class="ic"><use href="#i-download"/></svg>Episode data</a>
+      </div>
+      <div class="study-tabs" id="results-tabs" role="group" aria-label="Results comparison">
+        <button aria-pressed="true" data-study="main">GPT vs. DeepSeek</button>
+        <button aria-pressed="false" data-study="reference">GPT vs. PPO</button>
+      </div>
+      <div class="compare">
+        <div class="filter-row">
+          <div class="filter">
+            <span>Metric</span>
+            <label class="select-label"><span class="sr-only">Metric</span><select id="metric">
+              <option value="q">Joint tracking (Q)</option><option value="sr">Survival (SR)</option><option value="score">Normalized score (S₁₀₀)</option>
+            </select></label>
+          </div>
+          <div class="filter" id="by-protocol">
+            <span>Protocol</span>
+            <div class="segmented" id="protocol-filter" role="group" aria-label="Filter main results by interaction protocol">
+              <button aria-pressed="true">All</button><button aria-pressed="false">A1</button><button aria-pressed="false">A2</button><button aria-pressed="false">A3</button>
+            </div>
+          </div>
+          <div class="filter" id="by-noise" hidden>
+            <span>Measurement</span>
+            <div class="segmented" id="noise-filter" role="group" aria-label="Select measurement condition">
+              <button aria-pressed="true">High</button><button aria-pressed="false">Half</button><button aria-pressed="false">Zero</button>
+            </div>
+          </div>
+        </div>
+        <p id="metric-copy"></p>
+        <div class="compare-legend"><span>GPT</span><span id="other-agent">DeepSeek</span></div>
+        <div id="compare-plot" aria-live="polite" aria-atomic="true"></div>
+        <div class="plot-notes"><p id="compare-note"></p><button class="text-link" id="compare-runs">View episodes <svg class="ic"><use href="#i-go"/></svg></button></div>
+      </div>
+      <div class="details-wrap">
+        <details class="effort" id="effort-details">
+          <summary>Break down by reasoning effort<svg class="ic"><use href="#i-plus"/></svg></summary>
+          <p>The two systems in the paper are ChatGPT-6.3-Astra with Codex CLI and DeepSeek-V4.1-Flash-1214 with DeepSeek Harness. Each model has its own effort scale. Use the protocol selector above to change the sample.</p>
+          <div id="effort-table"></div>
+        </details>
+        <details class="definitions">
+          <summary>How are episodes scored?<svg class="ic"><use href="#i-plus"/></svg></summary>
+          <div class="definition-grid">
+            <div><h3>Q · Joint tracking</h3><p>The percentage of planned steps where every requirement passes together. Each qualifying millisecond counts, even across separate intervals.</p></div>
+            <div><h3>SR · Survival</h3><p>Executed steps divided by planned steps. A simulation can run for the full interval and still miss every joint target.</p></div>
+            <div><h3>S<sub>100</sub> · Tracking score</h3><p>Each in-tolerance target earns 1 / (1 + (error / tolerance)²) per step. The total is scaled to 100 using all planned steps and targets.</p></div>
+          </div>
+          <p>Failed and unexecuted steps earn zero tracking credit. Missing and out-of-tolerance values earn zero for their target. The initial state is excluded. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">See the scoring rules ↗</a></p>
+        </details>
+      </div>
+
+      <article class="finding">
+        <div>
+          <div class="eyebrow"><span class="emitter"></span>Measurement study</div>
+          <h3>What changes when the signal clears<span>?</span></h3>
+          <p id="finding-body">On T3, removing measurement noise and delay increases GPT’s joint tracking rate from 2.01% to 39.49%. All four X-points must be present for the agent to meet the target.</p>
+          <div class="segmented" id="finding-switch" role="group" aria-label="Measurement study task">
+            <button data-t="3" aria-pressed="true">T3 · X-points</button><button data-t="4" aria-pressed="false">T4 · Ramp</button>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">GPT joint tracking · A1</div>
+          <div class="finding-bars" id="finding-bars" aria-live="polite"></div>
+          <p class="note">18 episodes per condition. Noise standard deviation and measurement delay change together.</p>
+        </div>
+      </article>
+      <details id="study-map" open>
+        <summary>
+          <span><svg class="ic"><use href="#i-wave"/></svg><span id="map-title">T3 tracking map</span></span>
+          <span>54 episodes <svg class="ic"><use href="#i-down"/></svg></span>
+        </summary>
+        <div class="map-inner">
+          <p class="map-intro" id="map-intro"></p>
+          <div class="map-keys">
+            <span>All targets met</span><span id="map-partial"></span><span id="map-out"></span><span>Unexecuted</span>
+          </div>
+          <div class="map-grid" id="map-grid" role="group" aria-label="GPT A1 episodes matched by shot, seed and effort"></div>
+          <div id="map-tip" class="mono"></div>
+          <div class="map-caption">
+            <p>Each row matches the same shot, seed and effort. Select a point on a strip to inspect that millisecond. Use the arrow keys and Enter with a keyboard.</p>
+            <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" class="text-link">Read the analysis <svg class="ic"><use href="#i-ext"/></svg></a>
+          </div>
+        </div>
+      </details>
+      <article class="timing">
+        <div>
+          <div class="eyebrow"><span class="emitter"></span>Time to act</div>
+          <h3>Simulation time and wall time</h3>
+          <p>Even the fastest median decision took over a thousand times longer than the longest update interval. The simulation waits for the agent. Real-time control remains an open challenge.</p>
+        </div>
+        <div class="times">
+          <div><span>Simulation update</span><b>1–4 <small>ms</small></b></div>
+          <div><span>GPT</span><b>4.366–5.684 <small>s</small></b></div>
+          <div><span>DeepSeek</span><b>5.734–19.367 <small>s</small></b></div>
+          <p class="note">Range of median read-to-submit times across nine configurations per agent, including client overhead. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" id="timing-link">Table 5 ↗</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section team" id="team" aria-labelledby="team-title">
+    <div class="wrap team-grid">
+      <div class="paper-visual">
+        <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" aria-label="Read the FUABench paper (opens in a new tab)">
+          <img src="assets/art/paper.png" width="1224" height="1584" alt="First page of the FUABench research paper" loading="lazy">
+          <span class="paper-badge"><svg class="ic"><use href="#i-ext"/></svg></span>
+        </a>
+      </div>
+      <div>
+        <div class="eyebrow"><span>04</span> Paper &amp; team</div>
+        <h2 id="team-title">FUABench: Benchmarking LLM Agents for Direct Tokamak Plasma Control</h2>
+        <p class="authors">
+          <span>Yuanpan Zhu<sup>1,2,3,*</sup></span>
+          <span>Yushuai Cui<sup>1,2,4,*</sup></span>
+          <span>Chao Bai<sup>1,2,5,*</sup></span>
+          <span>Guohong Deng<sup>1</sup></span>
+          <span>Heng Liu<sup>1</sup></span>
+          <span>Jie Yang<sup>1,2</sup></span>
+          <span>Siqi Ding<sup>6,7,8</sup></span>
+          <span>Guoyang Shi<sup>6,7,8</sup></span>
+          <span>Xuanhe Wang<sup>6,7,8</sup></span>
+          <span>Zhengyuan Chen<sup>6,7,8</sup></span>
+          <span>Yang Wu<sup>1,†</sup></span>
+          <span>Yue Wang<sup>1,2,†</sup></span>
+        </p>
+        <div class="institutions">
+          <span><sup>1</sup><span class="inst-logo xin"><img src="assets/brand/XinZhuAI.png" width="1399" height="1247" alt="XinZhuAI" loading="lazy"></span></span>
+          <span><sup>2</sup><span class="inst-logo zgca"><img src="assets/brand/ZGCA.png" width="1176" height="368" alt="Zhongguancun Academy" loading="lazy"></span></span>
+        </div>
+        <details class="affiliations">
+          <summary>All author affiliations</summary>
+          <ol>
+            <li>XinZhuAI</li>
+            <li>Zhongguancun Academy</li>
+            <li>School of Computer Science and Technology, Tianjin University</li>
+            <li>Medical School, Tianjin University</li>
+            <li>School of Electronic Engineering, Beijing University of Posts and Telecommunications</li>
+            <li>Beijing ENN Fusion Energy Science and Technology Co., Ltd.</li>
+            <li>Beijing Key Laboratory of High Magnetic Field Spherical Torus Fusion Energy</li>
+            <li>Hebei Key Laboratory of Compact Fusion</li>
+          </ol>
+        </details>
+        <p class="note author-note">* Equal contribution &nbsp; · &nbsp; † Corresponding authors &nbsp; <a href="mailto:wuyang@xinzhu-ai.com.cn">Yang Wu</a> and <a href="mailto:yuewang@bza.edu.cn">Yue Wang</a></p>
+        <div class="actions">
+          <a class="btn primary" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg>Read paper<svg class="ic end"><use href="#i-ext"/></svg></a>
+          <button class="btn outline" id="cite"><svg class="ic"><use href="#i-quote"/></svg>Cite paper</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#overview" aria-label="FUABench home"><img loading="lazy" src="assets/brand/FUABench.png" alt="FUABench" width="410" height="84"></a>
+    <span>Fusion Use Agent Benchmark <b>·</b> 2026</span>
+    <a class="text-link" href="#overview">Back to top <svg class="ic"><use href="#i-down"/></svg></a>
+  </div>
+</footer>
+
+<dialog id="surface" aria-labelledby="surface-title">
+  <div class="dialog-head">
+    <div><h2 id="surface-title">Plasma in 3D</h2><p id="surface-run"></p></div>
+    <button class="icon-button close" aria-label="Close 3D view" autofocus><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="surface-grid">
+    <div class="surface-stage">
+      <canvas id="orbit" tabindex="0" aria-label="3D plasma surface. Drag or use the arrow keys to rotate. Press Home to reset the view."></canvas>
+      <div class="surface-toolbar">
+        <div id="surface-mode" class="segmented" role="group" aria-label="Boundary view"><button aria-pressed="true">Cutaway</button><button>Full surface</button></div>
+        <button id="surface-reset" class="icon-button small" title="Reset rotation" aria-label="Reset rotation"><svg class="ic"><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="orbit-hint" aria-hidden="true">Drag to rotate</div>
+    </div>
+    <div class="surface-info">
+      <div class="surface-clock"><span class="subhead">Discharge time</span><b id="surface-time"></b></div>
+      <div class="surface-state" id="surface-state"></div>
+      <div class="surface-stats" id="surface-stats"></div>
+      <p class="note">Each frame revolves 32 recorded boundary points around the central axis, assuming toroidal symmetry. Color shows surface lighting.</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="library" aria-labelledby="library-title">
+  <div class="dialog-head"><div><h2 id="library-title">Episode library</h2><p>432 main episodes and 144 additional GPT measurement episodes.</p></div><button class="icon-button close" aria-label="Close episode library" autofocus><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="library-filters" id="library-filters"></div>
+  <div class="list-caption"><strong id="count" aria-live="polite"></strong><button class="text-link" id="clear-filter"><svg class="ic"><use href="#i-reset"/></svg>Reset filters</button></div>
+  <div class="table-holder" id="table-holder">
+    <table class="run-list"><thead><tr>
+      <th scope="col">Task</th><th scope="col">Agent</th><th scope="col">Protocol</th><th scope="col">Effort</th><th scope="col">Measurement</th><th scope="col">Shot</th><th scope="col">Seed</th><th scope="col">Steps</th><th scope="col" title="Joint tracking rate">Q</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Replay</span></th>
+    </tr></thead><tbody id="library-rows"></tbody></table>
+    <div id="empty-list" hidden>No episodes match this combination. Try another filter.</div>
+  </div>
+  <div class="dialog-foot">
+    <button id="filter-download" class="text-link"><svg class="ic"><use href="#i-download"/></svg>Filtered CSV</button>
+    <div class="pager"><button class="icon-button" aria-label="Previous page" id="page-prev"><svg class="ic"><use href="#i-chevron"/></svg></button><span id="page-n" class="mono"></span><button class="icon-button" aria-label="Next page" id="page-next"><svg class="ic"><use href="#i-chevron"/></svg></button></div>
+  </div>
+</dialog>
+<dialog id="citation" aria-labelledby="citation-title">
+  <div class="dialog-head"><h2 id="citation-title">Cite FUABench</h2><button class="icon-button close" aria-label="Close citation"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <pre id="bib">@misc{zhu2026fuabench,
+  title = {{FUABench}: Benchmarking {LLM} Agents for Direct Tokamak Plasma Control},
+  author = {Zhu, Yuanpan and Cui, Yushuai and Bai, Chao and Deng, Guohong and Liu, Heng and Yang, Jie and Ding, Siqi and Shi, Guoyang and Wang, Xuanhe and Chen, Zhengyuan and Wu, Yang and Wang, Yue},
+  year = {2026},
+  note = {Research manuscript}
+}</pre>
+  <div class="dialog-foot">
+    <button class="text-link" id="download-bib"><svg class="ic"><use href="#i-download"/></svg>Download .bib</button>
+    <button class="btn primary slim" id="copy-bib"><svg class="ic"><use href="#i-copy"/></svg>Copy BibTeX</button>
+  </div>
+  <p role="status" class="sr-only" id="copy-status"></p>
+</dialog>
+</body>
+</html>
