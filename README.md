@@ -1,6 +1,6 @@
 # FUABench
 
-- **官网**：[https://xinzhuai-opensource.github.io/FUABench/](https://xinzhuai-opensource.github.io/FUABench/)
+- **Official website** · [https://xinzhuai-opensource.github.io/FUABench/](https://xinzhuai-opensource.github.io/FUABench/)
 
 FUABench evaluates two capabilities of large language models in fusion physics. In **prediction**, a model answers a question from a fixed observation. In **control**, it uses feedback from an EXL-50U plasma simulator to choose voltages for seven control channels.
 
