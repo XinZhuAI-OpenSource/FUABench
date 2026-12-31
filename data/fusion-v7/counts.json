@@ -1,0 +1,190 @@
+{
+  "E01": {
+    "n": 588,
+    "groups": 200,
+    "variants": {
+      "risk": 588
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "risk": 10
+        }
+      }
+    }
+  },
+  "E02": {
+    "n": 2400,
+    "groups": 200,
+    "variants": {
+      "same": 2400
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "same": 10
+        }
+      }
+    }
+  },
+  "E03": {
+    "n": 2239,
+    "groups": 200,
+    "variants": {
+      "replay": 2239
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "replay": 10
+        }
+      },
+      "ablation": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "replay": 10
+        }
+      }
+    }
+  },
+  "E04": {
+    "n": 2914,
+    "groups": 200,
+    "variants": {
+      "ion": 910,
+      "electron": 2004
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "ion": 4,
+          "electron": 6
+        }
+      },
+      "ablation": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "electron": 6,
+          "ion": 4
+        }
+      }
+    }
+  },
+  "E05": {
+    "n": 1000,
+    "groups": 200,
+    "variants": {
+      "group": 330,
+      "gap": 335,
+      "channel": 335
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "gap": 4,
+          "group": 3,
+          "channel": 3
+        }
+      }
+    }
+  },
+  "E06": {
+    "n": 1000,
+    "groups": 100,
+    "variants": {
+      "E06": 1000
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "E06": 10
+        }
+      }
+    }
+  },
+  "E07": {
+    "n": 1000,
+    "groups": 100,
+    "variants": {
+      "E07": 1000
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "E07": 10
+        }
+      }
+    }
+  },
+  "S02": {
+    "n": 200,
+    "groups": 54,
+    "variants": {
+      "S02": 200
+    },
+    "panels": {
+      "matched": {
+        "n": 74,
+        "groups": 46,
+        "variants": {
+          "S02": 74
+        }
+      },
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "S02": 10
+        }
+      }
+    }
+  },
+  "S03": {
+    "n": 200,
+    "groups": 43,
+    "variants": {
+      "S03": 200
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "S03": 10
+        }
+      }
+    }
+  },
+  "S04": {
+    "n": 200,
+    "groups": 1,
+    "variants": {
+      "S04": 200
+    },
+    "panels": {
+      "pilot": {
+        "n": 10,
+        "groups": 1,
+        "variants": {
+          "S04": 10
+        }
+      }
+    }
+  }
+}

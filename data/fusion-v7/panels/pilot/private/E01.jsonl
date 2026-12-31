@@ -1,0 +1,10 @@
+{"id":"E01-66a52668e8888b06fa5f","group":15500,"shot":15500,"cut_ms":317.3,"bin":"c","variant":"risk","target":{"risk":[0.0,0.0,1.0,1.0],"ttd_ms":23.09999},"is_disruptive_shot":1,"event_ms":340.4}
+{"id":"E01-58206b5e8af1edaf623a","group":28327,"shot":28327,"cut_ms":268.7,"bin":"e","variant":"risk","target":{"risk":[0.0,0.0,0.0,0.0],"ttd_ms":null},"is_disruptive_shot":1,"event_ms":424.8997}
+{"id":"E01-13744e2c69721c6daec2","group":29700,"shot":29700,"cut_ms":441.3,"bin":"b","variant":"risk","target":{"risk":[0.0,1.0,1.0,1.0],"ttd_ms":10.699768},"is_disruptive_shot":1,"event_ms":451.9998}
+{"id":"E01-1166c2b50506d295990d","group":20232,"shot":20232,"cut_ms":110.6,"bin":"e","variant":"risk","target":{"risk":[0.0,0.0,0.0,0.0],"ttd_ms":null},"is_disruptive_shot":1,"event_ms":219.45}
+{"id":"E01-1da1281b4a4afeabb32c","group":18932,"shot":18932,"cut_ms":440.5,"bin":"a","variant":"risk","target":{"risk":[1.0,1.0,1.0,1.0],"ttd_ms":6.49999},"is_disruptive_shot":1,"event_ms":447.0}
+{"id":"E01-6d4bb7f2902ad0009e96","group":16695,"shot":16695,"cut_ms":213.5,"bin":"b","variant":"risk","target":{"risk":[0.0,1.0,1.0,1.0],"ttd_ms":16.899996},"is_disruptive_shot":1,"event_ms":230.4}
+{"id":"E01-edbd9670558a9c6d8de9","group":18654,"shot":18654,"cut_ms":283.1,"bin":"n","variant":"risk","target":{"risk":[0.0,0.0,0.0,0.0],"ttd_ms":null},"is_disruptive_shot":0,"event_ms":null}
+{"id":"E01-913f6c26bd947248b587","group":15122,"shot":15122,"cut_ms":278.2,"bin":"n","variant":"risk","target":{"risk":[0.0,0.0,0.0,0.0],"ttd_ms":null},"is_disruptive_shot":0,"event_ms":null}
+{"id":"E01-0c6b182c3da3ad063ae6","group":22802,"shot":22802,"cut_ms":322.3,"bin":"a","variant":"risk","target":{"risk":[1.0,1.0,1.0,1.0],"ttd_ms":7.999994},"is_disruptive_shot":1,"event_ms":330.3}
+{"id":"E01-2b979785dd6a0ddf2e92","group":16269,"shot":16269,"cut_ms":410.4,"bin":"d","variant":"risk","target":{"risk":[0.0,0.0,0.0,1.0],"ttd_ms":51.549989},"is_disruptive_shot":1,"event_ms":461.95}

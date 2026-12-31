@@ -1,0 +1,110 @@
+{
+  "panel": "core",
+  "total_questions": 1595,
+  "tasks": {
+    "E01": {
+      "n": 200,
+      "groups": 200,
+      "variants": {
+        "risk": 200
+      },
+      "bins": {
+        "e": 50,
+        "n": 50,
+        "d": 25,
+        "c": 25,
+        "b": 26,
+        "a": 24
+      },
+      "positives_by_horizon": {
+        "10": 24,
+        "20": 50,
+        "50": 75,
+        "100": 100
+      }
+    },
+    "E02": {
+      "n": 200,
+      "groups": 200,
+      "variants": {
+        "same": 200
+      }
+    },
+    "E03": {
+      "n": 200,
+      "groups": 200,
+      "variants": {
+        "replay": 200
+      }
+    },
+    "E04": {
+      "n": 200,
+      "groups": 200,
+      "variants": {
+        "ion": 80,
+        "electron": 120
+      }
+    },
+    "E05": {
+      "n": 200,
+      "groups": 200,
+      "variants": {
+        "gap": 67,
+        "channel": 67,
+        "group": 66
+      }
+    },
+    "E06": {
+      "n": 200,
+      "groups": 100,
+      "variants": {
+        "E06": 200
+      },
+      "labels": {
+        "H": 64,
+        "L": 136
+      }
+    },
+    "E07": {
+      "n": 200,
+      "groups": 100,
+      "variants": {
+        "E07": 200
+      },
+      "labels": {
+        "0": 152,
+        "1": 48
+      }
+    },
+    "S02": {
+      "n": 74,
+      "groups": 46,
+      "variants": {
+        "S02": 74
+      },
+      "labels": {
+        "1": 37,
+        "0": 37
+      }
+    },
+    "S03": {
+      "n": 81,
+      "groups": 43,
+      "variants": {
+        "S03": 81
+      },
+      "n_modes": {
+        "2": 27,
+        "1": 46,
+        "3": 8
+      }
+    },
+    "S04": {
+      "n": 40,
+      "groups": 1,
+      "variants": {
+        "S04": 40
+      }
+    }
+  }
+}

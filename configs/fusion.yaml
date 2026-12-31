@@ -1,0 +1,8 @@
+task_schema: fusion-v1
+tasks: [E01, E02, E03, E04, E05, E06, E07, S02, S03, S04]
+models: [gpt-6.3-astra, deepseek-flash]
+efforts: [max]
+seeds: [107]
+replicates: 1
+timeout_s: 180
+api_retries: 0
