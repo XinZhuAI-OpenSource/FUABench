@@ -54,6 +54,14 @@ def test_roster_matches_client_study():
     assert len({tuple(row[key] for key in run_fields) for row in rows}) == len(rows)
 
 
+def test_offline_plan_points_to_simulator_contact(monkeypatch):
+    monkeypatch.setenv("PATH", "")
+    spec = command("plan", "--brief")["simulator"]
+    assert set(spec) == {"backend", "image", "access_contact"}
+    assert spec["access_contact"] == "yuewang@bza.edu.cn"
+    assert spec["image"].startswith("sha256:")
+
+
 @pytest.mark.parametrize(
     "filters,count",
     [

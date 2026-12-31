@@ -6,10 +6,36 @@ from unittest.mock import Mock
 
 import pytest
 
+from plasma_bench.hfm import service
 from plasma_harness import resources
 
 CID = "a" * 64
 IMAGE = "sha256:" + "c" * 64
+
+
+@pytest.mark.parametrize(
+    "local_id,digest",
+    [(service.DEFAULT_IMAGE, "<none>"), (IMAGE, service.DEFAULT_IMAGE)],
+)
+def test_resolve_local_simulator_by_id_or_manifest(monkeypatch, local_id, digest):
+    listing = f"{IMAGE} <none>\n{local_id} {digest}\n".encode()
+    docker = Mock(return_value=listing)
+    monkeypatch.setattr(service, "_docker", docker)
+    assert service.runtime_image(service.DEFAULT_IMAGE) == local_id
+    docker.assert_called_once_with(
+        "image", "ls", "--digests", "--no-trunc", "--format", "{{.ID}} {{.Digest}}"
+    )
+
+
+def test_missing_simulator_gives_contact_without_launching(monkeypatch, tmp_path):
+    listing = f"{IMAGE} <none>\n--invalid {service.DEFAULT_IMAGE}\n".encode()
+    docker = Mock(return_value=listing)
+    monkeypatch.setattr(service, "_docker", docker)
+    monkeypatch.setattr(resources, "_docker", docker)
+    with pytest.raises(RuntimeError, match=r"yuewang@bza\.edu\.cn"):
+        with resources.isolated_service(service.DEFAULT_IMAGE, directory=tmp_path):
+            pytest.fail("Missing simulator must not start a container")
+    assert docker.call_count == 1 and docker.call_args.args[:2] == ("image", "ls")
 
 
 def _docker(monkeypatch, endpoint=b"127.0.0.1:40123", cid=CID, removed=False, run_timeout=90):

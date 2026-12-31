@@ -4,6 +4,8 @@
 
 Use the [installation steps](../README.md#quick-start) first. Run commands from the repository root with the virtual environment active. The control track uses task schema `control-v1` and the EXL-50U HFM competition-v0.3 simulator. The simulator waits for each model response. Time spent waiting does not advance the plasma.
 
+You can preview the study and inspect prompts offline. To run the simulator, follow the [access instructions](#request-simulator-access).
+
 ## 1. Inspect the study
 
 ```bash
@@ -36,14 +38,17 @@ A seed fixes the simulated disturbances for a shot. It does not determine model 
 
 ## 2. Verify the simulator
 
+### Request simulator access
+
+To reproduce the control experiments or test a model with HFM, please email [yuewang@bza.edu.cn](mailto:yuewang@bza.edu.cn?subject=FUABench%20simulator%20access) for guidance. ENN Fusion developed HFM. The simulator provider controls access, and FUABench does not distribute the image.
+
+### Check your local installation
+
 Use a Linux x86-64 Docker host. Each episode runs in its own container with one CPU and a 6 GiB memory limit. Leave additional RAM for the operating system and client. The simulator may take several minutes to initialize. A model-free check runs one to ten steps.
 
-The HFM image is distributed separately. Obtain registry access from the simulator provider. Use the exact digest below. The runner uses only the local Docker store and a loopback port.
+Once you have permission and the authorized image is installed locally, run the checks below. The runner matches the local image against the digest shown by `control plan --brief`, uses a loopback port and never downloads an image.
 
 ```bash
-HFM_IMAGE='crpi-q4qg69o2szruzmaa.cn-beijing.personal.cr.aliyuncs.com/enn_smart/hfm-server@sha256:afeab2e41bc297b9609fae8c1bd9b331e8ddf72073ea51ccfe7dc094bf3fa934'
-docker pull --platform linux/amd64 "$HFM_IMAGE"
-docker image inspect "$HFM_IMAGE" --format '{{.Architecture}} {{json .RepoDigests}}'
 python -I scripts/plasma_bench.py control check --task T1 --steps 3 --output-dir artifacts/checks/t1
 python -I scripts/plasma_bench.py control check --task T2 --strategy A2 --profile half --steps 5 --output-dir artifacts/checks/t2
 python -I scripts/plasma_bench.py control check --task T3 --shot 21747_lin --strategy A3 --steps 5 --output-dir artifacts/checks/t3

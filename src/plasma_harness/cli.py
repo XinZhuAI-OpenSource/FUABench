@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+from plasma_bench.hfm.service import ACCESS_CONTACT
 from plasma_bench.measurement import PROFILES
 from plasma_bench.prompts import instructions
 from plasma_bench.protocol import STRATEGIES
@@ -27,7 +28,8 @@ def _client_options(parser, *, single):
 
 
 def register(commands):
-    cli = commands.add_parser("control", help=__doc__, allow_abbrev=False)
+    access = f"To reproduce control experiments or test a model with HFM, email {ACCESS_CONTACT}."
+    cli = commands.add_parser("control", help=__doc__, allow_abbrev=False, epilog=access)
     sub = cli.add_subparsers(dest="action", required=True, parser_class=argparse.ArgumentParser)
     for name, help_text in (
         ("plan", "List the published cases without starting a client"),
@@ -39,6 +41,8 @@ def register(commands):
         ("report", "Recompute control scores from saved truth frames"),
     ):
         p = sub.add_parser(name, allow_abbrev=False, help=help_text)
+        if name in {"run", "study", "check"}:
+            p.epilog = access
         if name in {"plan", "study", "run", "prompt", "check"}:
             _case_options(p, single=name in {"run", "prompt", "check"})
         if name in {"plan", "study", "run", "doctor"}:

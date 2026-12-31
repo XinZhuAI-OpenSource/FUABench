@@ -7,6 +7,10 @@ FUABench evaluates two capabilities of large language models in fusion physics. 
 | Physics prediction (`fusion-v1`) | E01–E07, S02–S04 | 1,595 core questions with evaluator targets and a standalone scorer | [Prediction guide](docs/prediction.md) |
 | Plasma control (`control-v1`) | T1–T4 | 576 scheduled episodes, 144 per task | [Control guide](docs/control.md) |
 
+> **Simulator access**
+>
+> To reproduce the plasma control experiments or test your own model, please email [yuewang@bza.edu.cn](mailto:yuewang@bza.edu.cn?subject=FUABench%20simulator%20access) for access instructions. ENN Fusion developed the HFM simulator and provides it separately. Access is subject to the provider’s permission.
+
 ## Papers
 
 | Track | Paper |
@@ -56,7 +60,7 @@ Each step represents 1 ms. The simulator waits for each decision. These experime
 ## What a full reproduction needs
 
 - **Prediction** ships with [four question panels, evaluator labels and a calibrated scorer](data/fusion-v7/README.md). Running models requires access to a compatible Chat Completions service. The optional full panel and external training scales are separate inputs.
-- **Control** requires a Linux Docker engine, access to the pinned HFM competition-v0.3 image, an isolated client and authorized model access. The guide provides model-free checks for each dependency. Simulator images, account credentials and private conversation logs are excluded.
+- **Control** requires a Linux Docker engine, an authorized local copy of HFM competition-v0.3, an isolated client and authorized model access. Follow the [simulator setup and verification steps](docs/control.md#2-verify-the-simulator) before running an episode. Simulator images, account credentials and private conversation logs are excluded.
 - **Cost** depends on the selected models, context lengths and number of calls. Commands that start model evaluation require `--execute`. Preview the selection first.
 
 ## Repository map
