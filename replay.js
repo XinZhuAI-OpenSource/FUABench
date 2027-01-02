@@ -66,7 +66,7 @@
     const read=encoded=>{
       const rows=decode(encoded,r);
       profiles.set(r.id,rows);
-      if(profiles.size>8)profiles.delete(profiles.keys().next().value);
+      if(profiles.size>24)profiles.delete(profiles.keys().next().value);
       return rows;
     };
     if(app.embedded)return Promise.resolve().then(()=>read(app.embedded[r.id]));
@@ -88,6 +88,7 @@
   }
   app.decode=decode;
   app.traceById=id=>fetchTrace(selected(id));
+  app.channelNames=voltageNames;
   let run,frames=[],step=0,variant=0,auto=false,requestNo=0,playToken=0, showObserved=false;
   let startMs=0,startFrame=0,traceMargins=null,series=null,ylims=null,pendingPlay=false;
   const boundary=$('geometry'),signal=$('signal'),trace=$('trace'),slider=$('scrub');
@@ -368,7 +369,7 @@
       (run.t===4?'Chart time starts at 150 ms. ':'')+'The curves show this episode only.';
     $('run-q').textContent=format(run.q)+'%';
     $('run-goal').textContent=goals[run.t];
-    $('run-id').innerHTML='<strong>T'+run.t+' · '+run.agent+'</strong>'+[run.protocol,run.effort,run.condition+' noise',run.initial+' · #'+parseInt(run.shot),run.seedSet].map(s=>'<span>'+s+'</span>').join('');
+    $('run-id').innerHTML='<strong>T'+run.t+' · '+run.agent+'</strong>'+[run.protocol,run.effort,run.condition+' noise',run.initial+' · #'+parseInt(run.shot)+' @ '+run.equilibriumTimeMs+' ms',run.seedSet].map(s=>'<span>'+s+'</span>').join('');
     variant=0;configureSignal();
     $('run-csv').disabled=false;$('surface-open').disabled=false;
     showFrame(pendingPlay?0:run.t===3?Math.max(0,frames.findIndex(f=>f.hit)):Math.floor(run.steps*.38));
@@ -407,6 +408,7 @@
     else $('instrument').scrollIntoView({block:'start'});
   };
   app.stopReplay=pause;
+  app.openRecordedEpisode=(id,autoplay=true)=>loadRun(selected(id),autoplay,autoplay?null:0);
   switcher('task-tabs',i=>loadRun(app.runs.find(r=>r.t===i+1&&r.featured)),0);
   $('retry').addEventListener('click',()=>loadRun(run));
   $('hero-play').addEventListener('click',()=>{
@@ -437,8 +439,8 @@
     const namesFor=prefix=>fields[run.t].map(key=>prefix+key+('_'+names[key][1]).replace('µWb/rad','uWb_per_rad').replace(/_$/,''));
     const xpCols=run.t===3?['secondary_upper','primary_upper','primary_lower','secondary_lower'].flatMap(x=>['R','Z'].map(coord=>x+'_'+coord+'_m')):[];
     const header=['step','time_ms','joint_hit','cumulative_joint_ms',...voltageNames(run).map(x=>'requested_'+x.replace('–','_')+'_V'),
-      ...coilNames.map(x=>'sent_to_HFM_'+x+'_V'),...namesFor('true_'),...namesFor('measured_'),...namesFor('reference_'),...namesFor('tolerance_'),...xpCols,'initial_equilibrium','shot','seed_set','seed'];
-    const rows=frames.map(f=>[f.step,shotClock(run)+f.step,f.step?Number(f.hit):null,f.joint,...f.v,...f.applied,...f.truth,...f.observed,...f.target,...fields[run.t].map(k=>names[k][2]),...f.xp,run.initial,run.shot,run.seedSet,run.seed]);
+      ...coilNames.map(x=>'sent_to_HFM_'+x+'_V'),...namesFor('true_'),...namesFor('measured_'),...namesFor('reference_'),...namesFor('tolerance_'),...xpCols,'initial_equilibrium','shot','seed_set','seed','equilibrium_time_ms'];
+    const rows=frames.map(f=>[f.step,shotClock(run)+f.step,f.step?Number(f.hit):null,f.joint,...f.v,...f.applied,...f.truth,...f.observed,...f.target,...fields[run.t].map(k=>names[k][2]),...f.xp,run.initial,run.shot,run.seedSet,run.seed,run.equilibriumTimeMs]);
     download('FUABench-T'+run.t+'-episode-'+run.id+'.csv',csv([header,...rows]));
   });
 })();

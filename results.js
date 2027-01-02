@@ -166,11 +166,12 @@
     ['status','Outcome',Object.keys(status)],['sort','Sort by',['Episode ID','Joint tracking ↓','Joint tracking ↑','Survival ↓','Score ↓']]
   ];
   const inputs={};
+  const equilibrium=r=>r.initial+' · '+parseInt(r.shot)+' @ '+r.equilibriumTimeMs+' ms';
   for(const [key,title,options] of filters){
     const wrap=document.createElement('label');wrap.innerHTML='<span>'+title+'</span><span class="select-label"><select></select></span>';
     const select=wrap.querySelector('select');inputs[key]=select;select.id='filter-'+key;
     if(key!=='sort')select.append(new Option('All',''));
-    for(const x of options)select.append(new Option(key==='t'?'T'+x:key==='status'?status[x]:key==='initial'?x+' · '+parseInt(runs.find(r=>r.initial===x).shot):String(x),String(x)));
+    for(const x of options)select.append(new Option(key==='t'?'T'+x:key==='status'?status[x]:key==='initial'?equilibrium(runs.find(r=>r.initial===x)):String(x),String(x)));
     select.addEventListener('change',()=>applyFilters());
     $('library-filters').append(wrap);
   }
@@ -195,10 +196,10 @@
     $('count').textContent=rows.length+' matching episode'+(rows.length===1?'':'s');
     $('page-n').textContent=(pages?page+1:0)+' / '+pages;
     $('page-prev').disabled=page===0;$('page-next').disabled=page>=pages-1;
-    $('filter-download').disabled=!rows.length;$('empty-list').hidden=!!rows.length;
+    $('show-in-gallery').disabled=$('filter-download').disabled=!rows.length;$('empty-list').hidden=!!rows.length;
     $('library-rows').innerHTML=chunk.map(r=>{
-      const label='Episode '+r.id+', T'+r.t+', '+r.agent+', '+r.protocol+', '+r.effort+', '+r.condition+', '+r.initial+' (#'+parseInt(r.shot)+'), '+r.seedSet;
-      const cells=['T'+r.t,r.agent,r.protocol,r.effort,r.condition,r.initial+' · '+parseInt(r.shot),r.seedSet,r.steps+'/'+r.planned,display(r.q)+'%',status[r.status]];
+      const label='Episode '+r.id+', T'+r.t+', '+r.agent+', '+r.protocol+', '+r.effort+', '+r.condition+', '+equilibrium(r)+', '+r.seedSet;
+      const cells=['T'+r.t,r.agent,r.protocol,r.effort,r.condition,r.initial+' · '+parseInt(r.shot)+'<small> '+r.equilibriumTimeMs+' ms</small>',r.seedSet,r.steps+'/'+r.planned,display(r.q)+'%',status[r.status]];
       return '<tr data-id="'+r.id+'" title="'+label+'">'+cells.map((value,i)=>'<td class="cell-'+i+'">'+value+'</td>').join('')+
         '<td class="cell-action"><button class="icon-button small" aria-label="'+(r.steps?'Replay ':'Inspect initial state of ')+label+'">'+icon(r.steps?'play':'eye')+'</button></td></tr>';
     }).join('');
@@ -211,6 +212,13 @@
   $('page-prev').addEventListener('click',()=>populate(page-1));
   $('page-next').addEventListener('click',()=>populate(page+1));
   $$('[data-library]').forEach(b=>b.addEventListener('click',()=>open()));
+  window.FUA.openLibrary=open;
+  $('show-in-gallery').addEventListener('click',()=>{
+    if(!rows.length)return;
+    const selection=Object.fromEntries(Object.entries(inputs).map(([key,el])=>[key,el.value]));
+    library.close();
+    window.FUA.filteredGallery(rows.slice(),selection);
+  });
   $('compare-runs').addEventListener('click',()=>open(study==='reference'?{agent:'GPT',condition:noise,protocol:'A1'}:
     {condition:'High',protocol:protocol==='All'?'':protocol}));
   $('library-rows').addEventListener('click',e=>{
@@ -220,8 +228,8 @@
     $('play').focus({preventScroll:true});
   });
   $('filter-download').addEventListener('click',()=>{
-    const header=['episode','task','agent','measurement','protocol','effort','shot','seed','status','executed_ms','planned_ms','joint_ms','Q_percent','SR_percent','S100','initial_equilibrium','seed_set'];
-    const body=rows.map(r=>[r.id,'T'+r.t,r.agent,r.condition,r.protocol,r.effort,r.shot,r.seed,r.status,r.steps,r.planned,r.hits,r.q,r.sr,r.score,r.initial,r.seedSet]);
+    const header=['episode','task','agent','measurement','protocol','effort','shot','seed','status','executed_ms','planned_ms','joint_ms','Q_percent','SR_percent','S100','initial_equilibrium','seed_set','equilibrium_time_ms'];
+    const body=rows.map(r=>[r.id,'T'+r.t,r.agent,r.condition,r.protocol,r.effort,r.shot,r.seed,r.status,r.steps,r.planned,r.hits,r.q,r.sr,r.score,r.initial,r.seedSet,r.equilibriumTimeMs]);
     download('FUABench-selection-'+rows.length+'.csv',csv([header,...body]));
   });
 })();

@@ -4,6 +4,53 @@
   'use strict';
   const A=window.FUA;
   const dictionary=new Map(Object.entries({
+  "Watch agents steer a simulated tokamak with seven voltages. Compare their predictions with plasma measurements and physics simulations.": "回放智能体如何调节七路电压，在托卡马克仿真中控制等离子体。再将模型预测与实测数据和物理仿真结果对照。",
+  "Explore control": "探索控制任务",
+  "The sampling time is measured from the start of the original EXL-50U discharge. The simulation clock spans 0–400 ms for T1–T3 and 150–500 ms for T4. Each seed column lists the value used by HFM.": "取样时刻从 EXL-50U 原始放电起点计算。仿真回放的时间轴为 T1–T3 的 0–400 ms 和 T4 的 150–500 ms。种子列为实际传给 HFM 的数值。",
+  "Sampling time": "取样时刻",
+  "EXL-50U equilibrium snapshots": "EXL-50U 初始平衡态取样",
+  "Control sections": "控制导航",
+  "Gallery": "画廊",
+  "Replay": "回放",
+  "Method": "方法",
+  "Results": "结果",
+  "Closed-loop plasma control": "等离子体闭环控制",
+  "Track I": "赛道 I",
+  "Explore 576 control experiments. Open a recording to follow the plasma boundary, compare signals with their targets and inspect seven voltage requests at each step.": "浏览 576 炮控制实验。打开记录即可逐毫秒查看等离子体边界、对比控制量与目标值，并检查七路电压指令。",
+  "Task diagrams": "任务示意图",
+  "Select a task to filter recordings.": "选择任务，筛选下方回放。",
+  "Select a task to compare two cases.": "选择任务，对比两组案例。",
+  "Filter the gallery by task": "按任务筛选画廊",
+  "Preview data": "预览数据",
+  "Control signals": "控制量",
+  "Voltages": "电压指令",
+  "Filter episodes": "筛选实验",
+  "Recorded episodes. Drag or use arrow keys to rotate. Enter opens the selected episode.": "实验回放画廊。拖动或用方向键旋转，按回车打开选中实验。",
+  "Previous column": "上一列",
+  "Next column": "下一列",
+  "Drag to rotate. Select a card to replay.": "拖动旋转，选择卡片即可回放。",
+  "Gallery position": "画廊位置",
+  "Prediction sections": "预测导航",
+  "Cases": "案例",
+  "Examples": "题库",
+  "Plasma diagnostics and modeling": "等离子体诊断与建模",
+  "Track II": "赛道 II",
+  "What can a model infer from a fixed observation? Explore 1,595 questions from MAST discharges and three magnetohydrodynamic simulations.": "给定一组观测，模型能推断出什么？探索来自 MAST 实验放电和三种磁流体力学仿真的 1,595 道题。",
+  "Prediction · Method": "预测 · 方法",
+  "One question": "一道题",
+  "One answer": "一次作答",
+  "Every question starts a fresh conversation. The model receives a fixed set of observations and a list of requested quantities. It returns one JSON answer without demonstrations, tools or feedback.": "每道题开启独立会话。模型接收固定观测和待预测量清单，在没有示范、工具或反馈的情况下提交一份 JSON 答案。",
+  "Prediction · Results": "预测 · 结果",
+  "Where do models excel": "模型擅长哪些任务",
+  "GPT Max leads the three supervised models on five of ten tasks. LightGBM scores highest on disruption warning, while the MLP leads on equilibrium reconstruction.": "十项任务中，GPT Max 在五项上超过三种监督学习模型。破裂预警由 LightGBM 领先，磁平衡重建则由多层感知机（MLP）领先。",
+  "Comparison CSV": "对比数据 CSV",
+  "Learning curves CSV": "学习曲线 CSV",
+  "The six shared settings have identical scores in both tables. P0 adds GPT Medium. Coverage averages the ten task percentages equally. GPT Max has 1,594 valid answers out of 1,595 and a mean task coverage of 99.88%.": "两张表中重合的六档配置得分一致。P0 榜单另含 GPT Medium。覆盖率按十项任务的有效率等权平均。以 GPT Max 为例，1,595 题中有 1,594 份有效回答，任务平均覆盖率为 99.88%。",
+  "Prediction · 100 examples": "预测 · 100 道样例",
+  "Previous episode": "上一炮",
+  "Next episode": "下一炮",
+  "Close the replay": "关闭回放",
+  "View in gallery": "在画廊查看",
   "Skip to content": "跳至正文",
   "FUABench home": "FUABench 首页",
   "Main navigation": "主导航",
@@ -379,7 +426,7 @@
     A.lang=lang;
     document.documentElement.lang=A.l('en','zh-CN');
     document.title=A.l(englishTitle,'FUABench — 聚变智能体评测基准');
-    hero.innerHTML=A.l(title,'大模型能否<br><em class="forecast">预测</em>并<em>控制</em><br>等离子体？');
+    hero.innerHTML=A.l(title,'大模型能否<br><em>控制</em>并<em class="forecast">预测</em><br>等离子体？');
     menu.value=lang;
     menu.setAttribute('aria-label',A.l('Language','语言'));
     document.getElementById('lang-short').textContent=A.l('EN','中文');

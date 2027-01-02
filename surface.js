@@ -148,7 +148,7 @@
   $('surface-open').addEventListener('click',()=>{
     if(!frame||!run)return;
     reset();select(0);
-    $('surface-run').textContent=['T'+run.t,run.agent,run.protocol,run.effort,run.condition,run.initial+' · #'+parseInt(run.shot),run.seedSet].join(' · ');
+    $('surface-run').textContent=['T'+run.t,run.agent,run.protocol,run.effort,run.condition,run.initial+' · #'+parseInt(run.shot)+' @ '+run.equilibriumTimeMs+' ms',run.seedSet].join(' · ');
     pane.append($('playback'));pane.showModal();pane.scrollTop=0;
     sync(run,frame);fit();
   });

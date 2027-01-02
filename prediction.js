@@ -18,6 +18,7 @@
     S03:['JOREK tearing mode','JOREK 撕裂模演化','Forecast tearing-mode fields, magnetic and kinetic energies, and the growth rate on a fixed mesh.','在固定网格上预测撕裂模的场分布、磁能、动能和增长率。']
   };
   const name=t=>l(...descriptions[t].slice(0,2));
+  A.taskLabel=name;
   const prompt=t=>l(...descriptions[t].slice(2));
   const T={task:'E02',model:0,number:1,metric:0,view:0,reveal:true,field:0,channel:0,zoom:false};
   const scoreAt=(t,m)=>B.scores[m.key].tasks[t];
