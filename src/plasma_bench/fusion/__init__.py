@@ -13,7 +13,7 @@ CONFIG = {
     "lists": {"tasks", "seeds", "models", "efforts"},
     "singles": {"points", "limit_per_task", "replicates", "timeout_s", "api_retries"},
 }
-TASKS = ("E01", "E02", "E03", "E04", "E05", "E06", "E07", "S02", "S03", "S04")
+TASKS = ("E01", "E02", "E03", "E04", "E05", "E06", "E07", "S01", "S02", "S03")
 
 
 def is_study(path):

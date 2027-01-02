@@ -16,10 +16,15 @@ TASK_SCHEMA = plan.VERSION
 TASKS = ("T1", "T2", "T3", "T4")
 # Keep the order of the four pairs within each original eight-episode batch.
 BATCH_ORDER = ("T2", "T1", "T4", "T3")
+# Table 1 and §4.1 of arXiv:2612.49909. The order of the two shots in the
+# archived batches differs from the order of the equilibria in the paper.
+EQUILIBRIA = {"I1": "21747_lin", "I2": "23372", "I3": "21311_150", "I4": "21316_150"}
+INITIAL_BY_SHOT = {shot: name for name, shot in EQUILIBRIA.items()}
+LEGACY_SEEDS = {"seed0": "seed01", "seed2": "seed02", "seed3": "seed03"}
 SEED_SETS = {
-    "seed0": {"23372": 20101, "21747_lin": 20201, "21311_150": 30101, "21316_150": 30201},
-    "seed2": {"23372": 20102, "21747_lin": 20202, "21311_150": 30102, "21316_150": 30202},
-    "seed3": {"23372": 20103, "21747_lin": 20203, "21311_150": 30103, "21316_150": 30203},
+    "seed01": {"23372": 20101, "21747_lin": 20201, "21311_150": 30101, "21316_150": 30201},
+    "seed02": {"23372": 20102, "21747_lin": 20202, "21311_150": 30102, "21316_150": 30202},
+    "seed03": {"23372": 20103, "21747_lin": 20203, "21311_150": 30103, "21316_150": 30203},
 }
 
 
@@ -42,7 +47,7 @@ def shots(task):
     return ramp.SHOTS if task == "T4" else plan.SHOTS
 
 
-def build_case(task, shot=None, *, steps=None, strategy="A1", seed_set="seed0", profile="high"):
+def build_case(task, shot=None, *, steps=None, strategy="A1", seed_set="seed01", profile="high"):
     eligible = shots(task)
     if shot is None:
         shot = eligible[0]
@@ -80,6 +85,7 @@ class Episode:
             model=settings.model,
             effort=self.effort,
             task=c.task,
+            initial_equilibrium=INITIAL_BY_SHOT[c.shot],
             shot=c.shot,
             strategy=c.strategy,
             profile=c.profile,
@@ -145,6 +151,8 @@ def describe(episodes, *, brief=False):
         episodes=len(rows),
         by_client=dict(Counter(row["client"] for row in rows)),
         by_task=dict(Counter(row["task"] for row in rows)),
+        by_equilibrium=dict(Counter(row["initial_equilibrium"] for row in rows)),
+        by_seed_set=dict(Counter(row["seed_set"] for row in rows)),
         max_decisions=sum(row["max_decisions"] for row in rows),
         simulator=simulator_spec(),
     )

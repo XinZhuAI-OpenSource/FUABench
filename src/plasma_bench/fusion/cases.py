@@ -26,9 +26,9 @@ INSTRUCTIONS = {
     "E05": "Recover the missing diagnostic values at the requested locations using this offline window.",
     "E06": "Classify confinement over the central [-5,5) ms as L or H.",
     "E07": "Locate ELM main peaks in [-5,5) ms. Prefer m, then u and r. Return sorted unique relative times in ms, [] for none.",
-    "S02": "Predict DCON stability, mechanism, minimum deltaW and its normalized complex eigenvector in m order. Global phase is arbitrary.",
-    "S03": "Predict GPEC total complex field and displacement [Z,R,component] (R,phi,Z), resonant spectra and response strengths.",
-    "S04": (
+    "S01": "Predict DCON stability, mechanism, minimum deltaW and its normalized complex eigenvector in m order. Global phase is arbitrary.",
+    "S02": "Predict GPEC total complex field and displacement [Z,R,component] (R,phi,Z), resonant spectra and response strengths.",
+    "S03": (
         "Forecast fixed-boundary linear 2/1 tearing in JOREK. eq rows: psi,u,zj,omega,rho,T. "
         "psi,u axes: frame, n=1 cos/sin, node. Energy: magnetic, kinetic. "
         "gamma_s_inv is half the final six-frame log magnetic energy slope per second."
@@ -46,9 +46,9 @@ OUTPUTS = {
     "E03": EQ + " ip pf cs",
     "E04": "te ne pe",
     "E05": "ccbv te psi",
-    "S02": "unstable mechanism deltaW mode",
-    "S03": "deltaB_T xi_m Phi_res_T b_pen_T core_T edge_T edge_core",
-    "S04": "psi u energy gamma_s_inv",
+    "S01": "unstable mechanism deltaW mode",
+    "S02": "deltaB_T xi_m Phi_res_T b_pen_T core_T edge_T edge_core",
+    "S03": "psi u energy gamma_s_inv",
 }
 
 
@@ -66,7 +66,7 @@ def _is_frozen_pack(root):
 
 
 def _inline_attachment(asset_root, payload, cache=None):
-    if payload.get("task") != "S04" or "static_mesh" in payload or "attachment" not in payload:
+    if payload.get("task") != "S03" or "static_mesh" in payload or "attachment" not in payload:
         return payload
     ref = payload.pop("attachment")
     if (
@@ -74,7 +74,7 @@ def _inline_attachment(asset_root, payload, cache=None):
         or not isinstance(ref.get("path"), str)
         or not isinstance(ref.get("sha256"), str)
     ):
-        raise ValueError("Invalid S04 attachment metadata")
+        raise ValueError("Invalid S03 attachment metadata")
     root = asset_root.resolve()
     path = (root / ref["path"]).resolve()
     if not path.is_relative_to(root):
@@ -203,7 +203,7 @@ def interior_nodes(rz, points):
 
 def observe(a, task, name, nodes):
     sizes = [min(n, 12) for n in a.shape]
-    if task == "S04":
+    if task == "S03":
         sizes = [min(n, 16) for n in a.shape]
     elif task.startswith("S"):
         if a.ndim == 1:
@@ -217,7 +217,7 @@ def observe(a, task, name, nodes):
     elif task == "E01":
         sizes = [40]
     ix = [step(n, k) for n, k in zip(a.shape, sizes)]
-    if task == "S04" and name in ("rz_m", "boundary", "eq", "psi", "u"):
+    if task == "S03" and name in ("rz_m", "boundary", "eq", "psi", "u"):
         ix[0 if name in ("rz_m", "boundary") else -1] = nodes
     return {
         "shape": a.shape,
@@ -227,9 +227,9 @@ def observe(a, task, name, nodes):
 
 
 def indices(a, task, name, mask, points, nodes):
-    if task == "S04" and a.ndim == 3:
-        return np.array([(i, j, k) for i in range(len(a)) for j in range(2) for k in nodes])
     if task == "S03" and a.ndim == 3:
+        return np.array([(i, j, k) for i in range(len(a)) for j in range(2) for k in nodes])
+    if task == "S02" and a.ndim == 3:
         cells = np.argwhere(mask if mask is not None else np.ones(a.shape[:2], bool))
         return np.array([(i, j, c) for i, j in cells[step(len(cells), points)] for c in range(3)])
     if task == "E05":
@@ -320,7 +320,7 @@ def build(root, r, points, *, asset_cache=None):
                     and key.endswith(("_r", "_z", "_phi_1", "_phi_2", "_length"))
                 ):
                     p["coordinates"][key] = numbers(coords[key].tolist())
-    elif task == "S04":
+    elif task == "S03":
         nodes = interior_nodes(data["x__rz_m"], points)
         p.update(history_s=data["tx__time_s"].tolist(), forecast_s=data["ty__time_s"].tolist())
     else:

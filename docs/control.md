@@ -1,6 +1,6 @@
 # Reproducing plasma control
 
-[Read the control paper (PDF)](../FUABench.pdf) for the task definitions, experimental design and reported results.
+[Read the control paper on arXiv](http://arxiv.org/abs/2612.49909) for the task definitions, experimental design and reported results.
 
 Use the [installation steps](../README.md#quick-start) first. Run commands from the repository root with the virtual environment active. The control track uses task schema `control-v1` and the EXL-50U HFM competition-v0.3 simulator. The simulator waits for each model response. Time spent waiting does not advance the plasma.
 
@@ -28,11 +28,24 @@ The public plan has **576 episodes**. Each combination of client, effort, strate
 
 The runner executes episodes serially to keep simulator resource use bounded. Wall time includes simulator and client overhead.
 
-| Seed set | 23372 | 21747_lin | 21311_150 | 21316_150 |
-| --- | ---: | ---: | ---: | ---: |
-| seed0 | 20101 | 20201 | 30101 | 30201 |
-| seed2 | 20102 | 20202 | 30102 | 30202 |
-| seed3 | 20103 | 20203 | 30103 | 30203 |
+### Initial equilibria and disturbance seeds
+
+Use the labels from §4.1 and Table 1 of the [control paper](http://arxiv.org/abs/2612.49909). Each row identifies the physical discharge and its HFM initialization. Each column from `seed01` to `seed03` contains one of the three numerical environment seeds for that row.
+
+| Initial equilibrium | EXL-50U shot | HFM identifier | Tasks | seed01 | seed02 | seed03 |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| I1 | 21747 | `21747_lin` | T1–T3 | 20201 | 20202 | 20203 |
+| I2 | 23372 | `23372` | T1–T3 | 20101 | 20102 | 20103 |
+| I3 | 21311 | `21311_150` | T4 | 30101 | 30102 | 30103 |
+| I4 | 21316 | `21316_150` | T4 | 30201 | 30202 | 30203 |
+
+Use either `--equilibrium I1` or `--shot 21747_lin` to select the same initialization. Omit both to keep all eligible initializations in a study plan. The roster and report retain both names, the paired seed label and the numerical seed. The following preview selects T3 from I1 with environment seed 20202.
+
+```bash
+python -I scripts/plasma_bench.py control plan --task T3 --equilibrium I1 --seed-set seed02
+```
+
+The CLI also accepts the original archive labels for earlier experiments. Renaming the seed sets preserves the underlying numbers, episode order and messages. Browse the [recorded control cases](https://xinzhuai-opensource.github.io/FUABench/#instrument) to compare the same initialization across settings.
 
 A seed fixes the simulated disturbances for a shot. It does not determine model output. Model names are requested service identifiers. Record the actual service version, access date and any provider changes with your results.
 
@@ -102,33 +115,33 @@ The runtime runs in a private network namespace. A host relay adds credentials a
 
 ## 4. Run an episode or a study
 
-First preview a single published condition. Single cases default to `seed0`. The `plan` and `study` commands include all seed sets unless you specify `--seed-set`.
+First preview a single published condition. Single cases default to `seed01`. The `plan` and `study` commands include all seed sets unless you specify `--seed-set`.
 
 ```bash
-python -I scripts/plasma_bench.py control run --client codex-cli --effort ultra --task T3 --shot 21747_lin --strategy A1 --seed-set seed0
+python -I scripts/plasma_bench.py control run --client codex-cli --effort ultra --task T3 --shot 21747_lin --strategy A1 --seed-set seed01
 ```
 
 The next commands start real clients and **can incur charges**. A short run checks account and service compatibility. Omit `--steps` for the full horizon.
 
 ```bash
-python -I scripts/plasma_bench.py control run --client codex-cli --effort ultra --task T3 --shot 21747_lin --strategy A1 --seed-set seed0 --steps 3 --execute --output-dir artifacts/codex-smoke
-python -I scripts/plasma_bench.py control run --client deepseek-harness --effort high --task T4 --shot 21311_150 --strategy A2 --seed-set seed0 --execute --output-dir artifacts/deepseek-t4
+python -I scripts/plasma_bench.py control run --client codex-cli --effort ultra --task T3 --shot 21747_lin --strategy A1 --seed-set seed01 --steps 3 --execute --output-dir artifacts/codex-smoke
+python -I scripts/plasma_bench.py control run --client deepseek-harness --effort high --task T4 --shot 21311_150 --strategy A2 --seed-set seed01 --execute --output-dir artifacts/deepseek-t4
 ```
 
 Use `study` with the same filters as `plan` for a registered subset. The explicit episode cap must cover the whole selection. The following pair previews and then runs the two shots in one condition.
 
 ```bash
-python -I scripts/plasma_bench.py control plan --client codex-cli --task T2 --effort max --strategy A3 --seed-set seed3 --brief
-python -I scripts/plasma_bench.py control study --client codex-cli --task T2 --effort max --strategy A3 --seed-set seed3 --max-episodes 2 --execute --output-dir artifacts/codex-pair
+python -I scripts/plasma_bench.py control plan --client codex-cli --task T2 --effort max --strategy A3 --seed-set seed03 --brief
+python -I scripts/plasma_bench.py control study --client codex-cli --task T2 --effort max --strategy A3 --seed-set seed03 --max-episodes 2 --execute --output-dir artifacts/codex-pair
 ```
 
 ### Run only the 24 added Codex CLI episodes
 
-The public plan adds high-noise A1 episodes for `seed0` at all three Codex reasoning efforts. Each effort covers four tasks with two shots each. If you already ran the earlier plan, use these filters to select just the 24 additional episodes. The first command previews the selection. The second starts billable runs in a new directory. Keep these results separate from earlier runs and record the revision used for each.
+The public plan adds high-noise A1 episodes for `seed01` at all three Codex reasoning efforts. Each effort covers four tasks with two shots each. If you already ran the earlier plan, use these filters to select just the 24 additional episodes. The first command previews the selection. The second starts billable runs in a new directory. Keep these results separate from earlier runs and record the revision used for each.
 
 ```bash
-python -I scripts/plasma_bench.py control plan --client codex-cli --strategy A1 --profile high --seed-set seed0 --brief
-python -I scripts/plasma_bench.py control study --client codex-cli --strategy A1 --profile high --seed-set seed0 --max-episodes 24 --execute --output-dir artifacts/codex-a1-high-seed0
+python -I scripts/plasma_bench.py control plan --client codex-cli --strategy A1 --profile high --seed-set seed01 --brief
+python -I scripts/plasma_bench.py control study --client codex-cli --strategy A1 --profile high --seed-set seed01 --max-episodes 24 --execute --output-dir artifacts/codex-a1-high-seed01
 ```
 
 ### Run the full study

@@ -147,16 +147,16 @@ def predictors(p):
         return {'persist': persistence(p), 'linear': linear(p)}
     if t == 'E05':
         return {'idw': fill(p), 'nearest': fill(p, True)}
-    if t == 'S02':
+    if t == 'S01':
         return {'onehot': dict(mode=onehot(p), unstable=1, deltaW=0.0)}
-    if t == 'S03':
+    if t == 'S02':
         return {
             'zero': {
                 k: ([[0.0, 0.0] for _ in v['indices']] if isinstance(v, dict) else 0.0)
                 for k, v in p['query'].items()
             }
         }
-    if t == 'S04':
+    if t == 'S03':
         return {k: exponential(p, k) for k in ['last', 'fixed', 'flat']}
     if t == 'E06':
         return {'L': {'mode': 'L'}}

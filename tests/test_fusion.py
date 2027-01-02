@@ -128,7 +128,7 @@ def test_matching_and_undefined():
     for peaks in ("[5]", "[true]", "[0,0]", "[0,-1]", "[NaN]"):
         with pytest.raises(ValueError):
             decode('{"peaks_ms":' + peaks + "}", {"task": "E07", "query": {"peaks_ms": "times"}})
-    assert aggregate("S02", [], {})["score"] is None
+    assert aggregate("S01", [], {})["score"] is None
 
 
 def test_times_masks_and_scales(tmp_path):
@@ -183,7 +183,7 @@ def test_risk_and_complex():
         == 0.5
     )
     assert aggregate(
-        "S03", [{"target": {"deltaB_T": [[0, 1]]}, "group": "eq", "prediction": {"deltaB_T": [[1, 0]]}}], {}
+        "S02", [{"target": {"deltaB_T": [[0, 1]]}, "group": "eq", "prediction": {"deltaB_T": [[1, 0]]}}], {}
     )["score"] == pytest.approx(2**0.5)
 
 
@@ -205,12 +205,12 @@ def _write_frozen_pack(root, task, question_rows, private_rows, *, assets=None):
 def test_frozen_pack_contract_and_attachment(tmp_path):
     mesh_bytes = b'{"nodes":[[0,0],[1,0]]}'
     mesh_sha = sha256(mesh_bytes).hexdigest()
-    q_s04 = {
-        "id": "S04-1",
+    q_s03 = {
+        "id": "S03-1",
         "system": SYSTEM,
         "payload": {
             "schema": "fusion-v7",
-            "task": "S04",
+            "task": "S03",
             "query": {
                 "psi": {
                     "shape": [3, 2, 8],
@@ -232,20 +232,20 @@ def test_frozen_pack_contract_and_attachment(tmp_path):
             "attachment": {"path": "assets/tear_circ_199.json", "sha256": mesh_sha},
         },
     }
-    a_s04 = {
-        "id": "S04-1",
+    a_s03 = {
+        "id": "S03-1",
         "group": "tear_circ_199",
         "target": {"psi": [1.0] * 48, "u": [2.0] * 48, "energy": [3.0] * 24, "gamma_s_inv": 100.0},
     }
     pack = tmp_path / "pack"
-    _write_frozen_pack(pack, "S04", [q_s04], [a_s04], assets={"assets/tear_circ_199.json": mesh_bytes})
+    _write_frozen_pack(pack, "S03", [q_s03], [a_s03], assets={"assets/tear_circ_199.json": mesh_bytes})
     out = tmp_path / "export"
     plan = invoke(
         "suite",
         "--config",
         CONFIG,
         "--tasks",
-        "S04",
+        "S03",
         "--data-dir",
         pack,
         "--panel",
@@ -257,16 +257,16 @@ def test_frozen_pack_contract_and_attachment(tmp_path):
     exported = json.loads((out / "questions.jsonl").read_text(encoding="utf-8"))
     payload = exported["payload"]
     assert "attachment" not in payload and payload["static_mesh"] == {"nodes": [[0, 0], [1, 0]]}
-    decoded = decode(encode(a_s04["target"]), payload)
+    decoded = decode(encode(a_s03["target"]), payload)
     score = aggregate(
-        "S04", [{"group": "tear_circ_199", "target": a_s04["target"], "prediction": decoded}], {}
+        "S03", [{"group": "tear_circ_199", "target": a_s03["target"], "prediction": decoded}], {}
     )
     assert score["score"] == 0.0 and score["gamma_mae_s_inv"] == 0.0
 
     # Tampered attachment SHA256 must fail.
     (pack / "assets" / "tear_circ_199.json").write_bytes(b'{"nodes":[]}')
     with pytest.raises(ValueError, match="SHA256"):
-        invoke("suite", "--config", CONFIG, "--tasks", "S04", "--data-dir", pack, "--panel", "full")
+        invoke("suite", "--config", CONFIG, "--tasks", "S03", "--data-dir", pack, "--panel", "full")
 
     # Forbidden top-level payload key must fail.
     bad_key_pack = tmp_path / "bad_key"
@@ -304,14 +304,14 @@ def test_v7_metrics_compat():
     )
     assert res_e07["metric"] == "macro_f1" and res_e07["score"] == 1.0
 
-    # S02 without mechanism
-    p_s02 = {
-        "task": "S02",
+    # S01 without mechanism
+    p_s01 = {
+        "task": "S01",
         "query": {"unstable": [0, 1], "deltaW": "number", "mode": {"indices": [[0], [1]], "complex": True}},
     }
-    pred_s02 = decode('{"unstable":1,"deltaW":-0.5,"mode":[[1,0],[0,0]]}', p_s02)
-    res_s02 = aggregate(
-        "S02",
+    pred_s01 = decode('{"unstable":1,"deltaW":-0.5,"mode":[[1,0],[0,0]]}', p_s01)
+    res_s01 = aggregate(
+        "S01",
         [
             {
                 "group": "a",
@@ -321,12 +321,12 @@ def test_v7_metrics_compat():
             {
                 "group": "b",
                 "target": {"unstable": 1, "deltaW": -0.5, "mode": [[1, 0], [0, 0]]},
-                "prediction": pred_s02,
+                "prediction": pred_s01,
             },
         ],
         {},
     )
-    assert res_s02["score"] == 1.0 and "mechanism_accuracy" not in res_s02
+    assert res_s01["score"] == 1.0 and "mechanism_accuracy" not in res_s01
 
     # E02 / E03 without psi
     fields_e02 = [
@@ -349,10 +349,10 @@ def test_v7_metrics_compat():
     assert aggregate("E03", [{"group": 1, "target": y_e03, "prediction": p_e03}], scales)["score"] == 1.0
     assert aggregate("E02", [], {})["score"] is None
 
-    # S04 with 3-frame psi/u (48 values) and 12-frame energy (24 values)
-    y_s04 = {"psi": [1.0] * 48, "u": [2.0] * 48, "energy": [3.0] * 24, "gamma_s_inv": 50.0}
-    res_s04 = aggregate("S04", [{"group": "eq", "target": y_s04, "prediction": y_s04}], {})
-    assert res_s04["score"] == 0.0 and res_s04["gamma_mae_s_inv"] == 0.0
+    # S03 with 3-frame psi/u (48 values) and 12-frame energy (24 values)
+    y_s03 = {"psi": [1.0] * 48, "u": [2.0] * 48, "energy": [3.0] * 24, "gamma_s_inv": 50.0}
+    res_s03 = aggregate("S03", [{"group": "eq", "target": y_s03, "prediction": y_s03}], {})
+    assert res_s03["score"] == 0.0 and res_s03["gamma_mae_s_inv"] == 0.0
 
 
 def test_real_pilot_when_available():
@@ -427,7 +427,7 @@ def test_pilot_roundtrip(tmp_path):
             assert public["system"] == SYSTEM
             p, y = public["payload"], private["target"]
             assert not {"shot", "family", "target", "file", "mask", "cut_ms"} & p.keys()
-            if p["task"] == "S04":
+            if p["task"] == "S03":
                 assert "attachment" not in p and "static_mesh" in p
             z = {
                 k: [0 if x is None else x for x in v] if isinstance(v, list) else 50 if v is None else v
@@ -440,7 +440,7 @@ def test_pilot_roundtrip(tmp_path):
     for task, rows in by_task.items():
         assert len(rows) == plan["cases_by_task"][task] == 10
         scores = aggregate(task, rows, {})
-        if task in ("E01", "E06", "E07", "S02"):
+        if task in ("E01", "E06", "E07", "S01"):
             assert scores["score"] == 1
         else:
             assert scores["rmse"] and not any(scores["rmse"].values())
@@ -491,7 +491,7 @@ def test_submission_round_trip_with_bundled_scorer(tmp_path, monkeypatch):
         invoke("submission", study, "--model", "deepseek-flash", "--output", output)
 
 
-@pytest.mark.parametrize("panel,tasks,size", [("ablation", ["E03", "E04"], 20), ("matched", ["S02"], 74)])
+@pytest.mark.parametrize("panel,tasks,size", [("ablation", ["E03", "E04"], 20), ("matched", ["S01"], 74)])
 def test_special_panels(panel, tasks, size):
     plan = invoke("prediction", "--config", CONFIG, "--tasks", *tasks, "--panel", panel, "--brief")
     assert plan["cases"] == size and not plan["pending"]

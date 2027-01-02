@@ -41,7 +41,7 @@ def decode(text, prompt):
         if not ok:
             raise ValueError("invalid " + key)
     if (
-        prompt["task"] == "S02"
+        prompt["task"] == "S01"
         and "mechanism" in value
         and (value["mechanism"] == "stable") != (value["unstable"] == 0)
     ):
@@ -108,7 +108,7 @@ def aggregate(task, rows, scales, *, variant=None):
             "horizons": by_h,
             "ttd_mae_ms": mean(abs(y["ttd_ms"] - p["ttd_ms"]) for y, p in pairs if y["ttd_ms"] is not None),
         }
-    if task in ("E06", "S02") or (task == "E07" and (not pairs or "has_elm" in pairs[0][0])):
+    if task in ("E06", "S01") or (task == "E07" and (not pairs or "has_elm" in pairs[0][0])):
         k, labels = (
             ("mode", "LH")
             if task == "E06"
@@ -119,7 +119,7 @@ def aggregate(task, rows, scales, *, variant=None):
         matrix = [[sum(y[k] == i and p[k] == j for y, p in pairs) for j in labels] for i in labels]
         f1 = [2 * m[i] / (sum(m) + m[i] + matrix[1 - i][i]) for i, m in enumerate(matrix) if sum(m)]
         out = {"metric": "macro_f1", "score": mean(f1) if len(f1) == 2 else None, "matrix": matrix}
-        if task == "S02":
+        if task == "S01":
 
             def overlap(y, p):
                 a, b = [np.array([complex(*x) for x in z["mode"]]) for z in (y, p)]
@@ -164,7 +164,7 @@ def aggregate(task, rows, scales, *, variant=None):
                 continue
             a, b = [np.array([z[j] for j in good], float) for z in (v, p[k])]
             errors[k][r["group"]].append(float(np.mean((a - b) ** 2)))
-            if task == "S04":
+            if task == "S03":
                 frames = 12 if k == "energy" else (3 if len(a) == 48 else 12)
                 if len(a) % frames:
                     frames = 1
@@ -177,14 +177,14 @@ def aggregate(task, rows, scales, *, variant=None):
     rmse = {k: mean(math.sqrt(mean(vals)) for vals in groups.values()) for k, groups in errors.items()}
     rel = {k: mean(vals) for k, vals in relative.items()}
     if task.startswith("S"):
-        keys = ["deltaB_T"] if task == "S03" else ["psi", "u"]
+        keys = ["deltaB_T"] if task == "S02" else ["psi", "u"]
         out = {
             "metric": "probe_relative_l2",
             "score": mean(rel.get(k) for k in keys),
             "relative_l2": rel,
             "rmse": rmse,
         }
-        if task == "S04":
+        if task == "S03":
             out["gamma_mae_s_inv"] = mean(abs(y["gamma_s_inv"] - p["gamma_s_inv"]) for y, p in pairs)
         return out
     norm = {k: s / scales[k] for k, s in rmse.items() if k in scales}

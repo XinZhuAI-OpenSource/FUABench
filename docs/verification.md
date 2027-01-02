@@ -21,7 +21,7 @@ python -I scripts/plasma_bench.py control plan --brief
 | Default prediction plan | 1,595 questions, 3,190 maximum requests, no pending task |
 | Default control plan | 576 episodes, 144 per task, 139,536 maximum decisions |
 | Control clients | 360 Codex CLI episodes and 216 DeepSeek Harness episodes |
-| Control seed sets | 192 episodes each for `seed0`, `seed2` and `seed3` |
+| Control seed sets | 192 episodes each for `seed01`, `seed02` and `seed03` |
 | Control instructions | 24 opening messages and six observation descriptions |
 | Standard test suite | Offline tests pass. One optional native-client test is skipped unless enabled. |
 

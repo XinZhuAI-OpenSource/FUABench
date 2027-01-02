@@ -128,7 +128,7 @@ def errors(t, r, pred):
     def add(k, values, scale, tag):
         vals = np.atleast_1d(values).astype(float)
         raw[k + '_' + tag] = float(vals.mean())
-        loss[k] = float((np.minimum(vals / scale, 1.0) if t in ('S02', 'S03') else vals / np.hypot(vals, scale)).mean())
+        loss[k] = float((np.minimum(vals / scale, 1.0) if t in ('S01', 'S02') else vals / np.hypot(vals, scale)).mean())
 
     for k in y:
         if k in ['unstable', 'edge_core']:
@@ -150,14 +150,14 @@ def errors(t, r, pred):
                     dict(minor_radius=0.06, elongation=0.20, triangularity_lower=0.15, triangularity_upper=0.15)[k],
                     'mae_m' if k == 'minor_radius' else 'mae',
                 )
-        elif t in ('E04', 'E05', 'S04') and k != 'gamma_s_inv':
+        elif t in ('E04', 'E05', 'S03') and k != 'gamma_s_inv':
             n = (12 if k == 'energy' else 3) if t != 'E05' else 1
             rel = [relative(x, z) for x, z in zip(a.reshape(n, -1), b.reshape(n, -1))]
             add(k, rel, 0.5, 'frame_rel_l2')
             raw[k + '_rmse'] = norm(a - b) / math.sqrt(a.size)
             if n > 1:
                 raw[k + '_final_rel_l2'] = rel[-1]
-        elif t == 'S02':
+        elif t == 'S01':
             if k == 'mode':
                 e, c, nd = mode_errors(a, b)
                 add(k, e, 1.0, 'side_scaled_error')
@@ -166,7 +166,7 @@ def errors(t, r, pred):
             else:
                 add(k, relative(a, b), 0.5, 'relative_error')
                 raw['deltaW_mae'] = float(abs(a - b))
-        elif t == 'S03':
+        elif t == 'S02':
             add(k, relative(a, b), 0.5, 'rel_l2')
             if k == 'deltaB_T':
                 z = np.vdot(a[:, 0] + 1j * a[:, 1], b[:, 0] + 1j * b[:, 1])
@@ -180,7 +180,7 @@ def errors(t, r, pred):
 
 
 def precompute(t, r):
-    if t in ('E02', 'E03', 'E04', 'E05', 'S04'):
+    if t in ('E02', 'E03', 'E04', 'E05', 'S03'):
         r['ref_losses'] = {name: errors(t, r, pr)[0] for name, pr in r['predictors'].items()}
 
 
@@ -228,7 +228,7 @@ def grade(t, rows):
         for v in sorted({r['variant'] for r in rows}):
             component(v, [r for r in rows if r['variant'] == v], lambda r: list(r['target']))
         w = {k: 1 / len(parts) for k in parts}
-    elif t == 'S02':
+    elif t == 'S01':
         subset = [r for r in rows if r['matched']]
         if not subset:
             raise ValueError('no matched cases')
@@ -238,7 +238,7 @@ def grade(t, rows):
         component('deltaW', rows, lambda r: ['deltaW'], False)
         component('mode', rows, lambda r: ['mode'], False)
         w = dict(matched=0.5, deltaW=0.25, mode=0.25)
-    elif t == 'S03':
+    elif t == 'S02':
         w = dict(deltaB_T=0.45, xi_m=0.25, Phi_res_T=0.2, strength=0.1)
         for k in w:
             component(k, rows, lambda r: ['core_T', 'edge_T'] if k == 'strength' else [k], False)
@@ -247,7 +247,7 @@ def grade(t, rows):
         extra['consistent_ratio_count'] = sum(
             math.isclose(p['edge_T'], p['core_T'] * p['edge_core'], rel_tol=0.01) for p in valid
         )
-    elif t == 'S04':
+    elif t == 'S03':
         w = dict(psi=0.30, u=0.30, energy=0.15, growth=0.25)
         for k in w:
             component(k, rows, lambda r: ['gamma_s_inv' if k == 'growth' else k])

@@ -145,8 +145,8 @@ def test_read_submit_and_recompute(tmp_path, isolated, monkeypatch, task, strate
     episode = Episode(
         "codex-cli",
         "ultra",
-        "seed2",
-        build_case(task, steps=5, strategy=strategy, seed_set="seed2", profile=profile),
+        "seed02",
+        build_case(task, steps=5, strategy=strategy, seed_set="seed02", profile=profile),
     )
     engine.run([episode], study, timeout=12)
     summary = report([study])
@@ -155,6 +155,20 @@ def test_read_submit_and_recompute(tmp_path, isolated, monkeypatch, task, strate
     with pytest.raises(ValueError, match="Duplicate"):
         report([study, study])
     (path,) = study.rglob("steps.jsonl")
+    # Legacy journals identify the same disturbance by shot and numerical seed.
+    # Reject any mismatch between these inputs and the reported label.
+    manifest = path.with_name("manifest.json")
+    original = manifest.read_text()
+    old = json.loads(original)
+    assert old.pop("initial_equilibrium") == ("I3" if task == "T4" else "I2")
+    old["seed_set"] = "seed2"
+    manifest.write_text(json.dumps(old))
+    assert report([study])["episodes"] == summary["episodes"]
+    old["seed_set"] = "seed3"
+    manifest.write_text(json.dumps(old))
+    with pytest.raises(ValueError, match="settings changed"):
+        report([study])
+    manifest.write_text(original)
     frames = list(map(json.loads, path.read_text().splitlines()))
     frames[1]["truth"]["Ip"] += 500
     path.write_text("".join(json.dumps(f) + "\n" for f in frames))
@@ -171,7 +185,7 @@ def test_bad_action_ends_without_advancing(tmp_path, isolated, monkeypatch, task
 
     fixture_client(monkeypatch, interact)
     path = tmp_path / "trial"
-    engine.run([Episode("deepseek-harness", "max", "seed0", build_case(task))], path, timeout=10)
+    engine.run([Episode("deepseek-harness", "max", "seed01", build_case(task))], path, timeout=10)
     (row,) = report([path])["episodes"]
     assert row["status"] == "model_error" and row["in_band_fraction"] == 0.0
 
@@ -219,7 +233,7 @@ def test_cutoff_keeps_planned_denominator_and_never_creates_a_submission(
 
     monkeypatch.setattr(clients, "launch", start)
     path = tmp_path / "cutoff"
-    engine.run([Episode("deepseek-harness", "max", "seed0", build_case(task))], path, timeout=10)
+    engine.run([Episode("deepseek-harness", "max", "seed01", build_case(task))], path, timeout=10)
     data = report([path])
     assert data["included"] == 1
     (record,) = data["episodes"]

@@ -2,6 +2,12 @@
 
 The `fusion-v1` track evaluates a single independent prediction for each frozen observation. The runner sends exactly two messages, the English system instructions and one serialized public payload. Each question starts with an empty conversational history. No simulator, control client or physics solver is required.
 
+## Published P0 results
+
+The [Prediction explorer](https://xinzhuai-opensource.github.io/FUABench/#prediction) includes the complete 10 × 7 score table and 100 selected comparisons. The [machine-readable results](prediction-results.csv) give the core count, calibrated score, response coverage and signed skill for each task and model setting. Each setting was evaluated on all 1,595 questions. Average the ten task scores with equal weights to recover the leaderboard mean. Invalid responses reduce coverage. The selected examples illustrate individual predictions and cannot reproduce the leaderboard by themselves.
+
+E01–E07 use experimental observations. S01, S02 and S03 use DCON, GPEC and JOREK respectively. Use the task IDs and question IDs from this revision together, including in answer files. Older simulation panels numbered these three tasks one position higher. The new prefixes preserve the question suffixes, reference values and scoring rules. Keep each panel with its corresponding scorer when comparing archived runs.
+
 ## Questions and metrics
 
 The [bundled core panel](../data/fusion-v7/panels/core/summary.json) contains 1,595 questions. The optional full collection is distributed separately.
@@ -15,11 +21,11 @@ The [bundled core panel](../data/fusion-v7/panels/core/summary.json) contains 1,
 | E05 | Recover missing waveforms, profiles and flux from a masked 50 ms window | Normalized RMSE by target | 200 | 1,000 |
 | E06 | Classify L/H confinement using causal discharge context and a central 10 ms D-alpha waveform | Macro F1 | 200 | 1,000 |
 | E07 | Determine whether the central window contains an ELM | Macro F1 | 200 | 1,000 |
-| S02 | Predict DCON stability, potential energy change and a complex mode from a synthetic equilibrium and wall conditions | Macro F1 for stability | 74 | 200 |
-| S03 | Predict the GPEC response to signed coil currents | Relative L2 for sampled magnetic perturbations | 81 | 200 |
-| S04 | Forecast JOREK tearing-mode fields, energies and growth rate on a fixed mesh | Relative L2 averaged over frames and fields | 40 | 200 |
+| S01 | Predict DCON stability, potential energy change and a complex mode from a synthetic equilibrium and wall conditions | Macro F1 for stability | 74 | 200 |
+| S02 | Predict the GPEC response to signed coil currents | Relative L2 for sampled magnetic perturbations | 81 | 200 |
+| S03 | Forecast JOREK tearing-mode fields, energies and growth rate on a fixed mesh | Relative L2 averaged over frames and fields | 40 | 200 |
 
-Higher average precision and F1 indicate better predictions. Lower error metrics indicate better predictions. Each task has its own score. The runner reports time-to-disruption and growth-rate errors separately and computes phase-invariant mode overlap for S02.
+Higher average precision and F1 indicate better predictions. Lower error metrics indicate better predictions. Each task has its own score. The runner reports time-to-disruption and growth-rate errors separately and computes phase-invariant mode overlap for S01.
 
 ## 1. Preview and export without a model
 
@@ -29,7 +35,7 @@ Run the [quick start](../README.md#quick-start) first. The `suite` command remai
 python -I scripts/plasma_bench.py prediction --config configs/fusion-smoke.yaml --brief
 python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --brief
 python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --panel pilot --brief --export-dir artifacts/pilot-questions
-python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --panel matched --tasks S02 --brief
+python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --panel matched --tasks S01 --brief
 python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --panel ablation --tasks E03 E04 --brief
 ```
 
@@ -38,7 +44,7 @@ python -I scripts/plasma_bench.py prediction --config configs/fusion.yaml --pane
 | [Smoke](../configs/fusion-smoke.yaml), one per core task | 10 | 10 |
 | [Core](../configs/fusion.yaml), two models | 1,595 | 3,190 |
 | Pilot, two models | 100 | 200 |
-| Matched, S02 only | 74 | 148 |
+| Matched, S01 only | 74 | 148 |
 | Ablation, E03 and E04 | 20 | 40 |
 
 The offline export creates a new directory.
@@ -47,7 +53,7 @@ The offline export creates a new directory.
 - `private-answers.jsonl` associates each index with evaluator metadata and the target. Keep it out of model context.
 - `plan.json` records the selection, counts and software fingerprints.
 
-The [loader](../src/plasma_bench/fusion/cases.py) checks question and target IDs, schemas, answer keys and the S04 mesh digest. It inserts the verified mesh into `static_mesh`. The public payload omits identifying and grading fields such as `shot`, `family`, `target`, `file`, `mask` and `cut_ms`. Keep the model working directory separate from the repository because the release includes evaluator labels.
+The [loader](../src/plasma_bench/fusion/cases.py) checks question and target IDs, schemas, answer keys and the S03 mesh digest. It inserts the verified mesh into `static_mesh`. The public payload omits identifying and grading fields such as `shot`, `family`, `target`, `file`, `mask` and `cut_ms`. Keep the model working directory separate from the repository because the release includes evaluator labels.
 
 ### Answer contract
 
@@ -93,7 +99,7 @@ python -I scripts/plasma_bench.py submission artifacts/prediction-core --model d
 python data/fusion-v7/score.py artifacts/core-a.jsonl artifacts/core-b.jsonl --panel core
 ```
 
-Use `--effort`, `--seed` and the zero-based `--replicate` to disambiguate multiple conditions. Only frozen-panel results have a scorer ID. The scorer treats omitted cases as missing, so a smoke subset cannot represent a full panel. Keep the calibrated scale separate from direct metrics. Questions from the same discharge or parent equilibrium can be correlated. S04 has just one parent equilibrium.
+Use `--effort`, `--seed` and the zero-based `--replicate` to disambiguate multiple conditions. Only frozen-panel results have a scorer ID. The scorer treats omitted cases as missing, so a smoke subset cannot represent a full panel. Keep the calibrated scale separate from direct metrics. Questions from the same discharge or parent equilibrium can be correlated. S03 has just one parent equilibrium.
 
 ## External inputs
 

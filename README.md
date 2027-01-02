@@ -1,23 +1,39 @@
 # FUABench
 
-- **Official website** · [https://xinzhuai-opensource.github.io/FUABench/](https://xinzhuai-opensource.github.io/FUABench/)
+**[Official website](https://xinzhuai-opensource.github.io/FUABench/)** · [Chinese version](https://xinzhuai-opensource.github.io/FUABench/?lang=zh) · [Prediction results](https://xinzhuai-opensource.github.io/FUABench/#prediction) · [Control replays](https://xinzhuai-opensource.github.io/FUABench/#instrument) · [Control paper on arXiv](http://arxiv.org/abs/2612.49909)
 
 FUABench evaluates two capabilities of large language models in fusion physics. In **prediction**, a model answers a question from a fixed observation. In **control**, it uses feedback from an EXL-50U plasma simulator to choose voltages for seven control channels.
 
 | Track | Public tasks | Reproduction unit | Start here |
 | --- | --- | --- | --- |
-| Physics prediction (`fusion-v1`) | E01–E07, S02–S04 | 1,595 core questions with evaluator targets and a standalone scorer | [Prediction guide](docs/prediction.md) |
+| Physics prediction (`fusion-v1`) | E01–E07, S01–S03 | 1,595 core questions with evaluator targets and a standalone scorer | [Prediction guide](docs/prediction.md) |
 | Plasma control (`control-v1`) | T1–T4 | 576 scheduled episodes, 144 per task | [Control guide](docs/control.md) |
 
 > **Simulator access**
 >
 > To reproduce the plasma control experiments or test your own model, please email [yuewang@bza.edu.cn](mailto:yuewang@bza.edu.cn?subject=FUABench%20simulator%20access) for access instructions. ENN Fusion developed the HFM simulator and provides it separately. Access is subject to the provider’s permission.
 
-## Papers
+## Prediction results
 
-| Track | Paper |
-| --- | --- |
-| Control | [FUABench: Benchmarking LLM Agents for Direct Tokamak Plasma Control](FUABench.pdf) (PDF) |
+The [interactive P0 leaderboard](https://xinzhuai-opensource.github.io/FUABench/#prediction) compares seven model and reasoning-effort settings across all **1,595 core questions**. Each mean gives equal weight to the ten tasks. Coverage measures the fraction of responses that pass validation within each task, averaged over tasks.
+
+| Setting | Mean score / 100 | Mean coverage |
+| --- | ---: | ---: |
+| GPT-6.3 max | 54.42 | 99.88% |
+| GPT-6.3 ultra | 53.70 | 99.73% |
+| GPT-6.3 xhigh | 52.73 | 99.95% |
+| GPT-6.3 medium | 39.32 | 99.51% |
+| DeepSeek max | 9.21 | 91.85% |
+| DeepSeek high | 8.80 | 91.62% |
+| DeepSeek low | 8.64 | 91.83% |
+
+[Download all 70 task scores](docs/prediction-results.csv) or [inspect the 100 selected examples](https://xinzhuai-opensource.github.io/FUABench/#prediction-examples). Each task has three strong, four typical and three weak examples selected by GPT-6.3 max performance. The same examples are shown for all seven settings. The leaderboard uses the full panel.
+
+## Control paper
+
+[**FUABench: Benchmarking LLM Agents for Direct Tokamak Plasma Control**](http://arxiv.org/abs/2612.49909) · Yuanpan Zhu et al. · arXiv:2612.49909 (2026)
+
+The [control explorer](https://xinzhuai-opensource.github.io/FUABench/#instrument) replays 432 main episodes and 144 additional GPT A1 episodes under Half and Zero measurement conditions. The paper describes the control track. The prediction results are published separately on this site.
 
 ## Quick start
 
@@ -42,7 +58,7 @@ Both previews return `mode=plan_only`. The prediction preview selects one questi
 
 ```bash
 python -I scripts/plasma_bench.py prediction --config configs/fusion-smoke.yaml --export-dir artifacts/questions --brief
-python -I scripts/plasma_bench.py control prompt --task T3 --shot 21747_lin --strategy A1
+python -I scripts/plasma_bench.py control prompt --task T3 --equilibrium I1 --strategy A1
 python -I scripts/plasma_bench.py control plan --client deepseek-harness --task T4 --effort high --brief
 ```
 
@@ -50,12 +66,21 @@ The first command creates a blind question file and a separate answer key. Keep 
 
 ## Four control tasks
 
-| ID | Objective | Shots | Steps | Z stabilization |
+The [experimental setup](http://arxiv.org/abs/2612.49909) in §4.1 identifies the four initial equilibria. The last three columns give the numerical seeds passed to HFM for each equilibrium.
+
+| Initial equilibrium | EXL-50U shot | HFM identifier | Tasks | seed01 | seed02 | seed03 |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| I1 | 21747 | `21747_lin` | T1–T3 | 20201 | 20202 | 20203 |
+| I2 | 23372 | `23372` | T1–T3 | 20101 | 20102 | 20103 |
+| I3 | 21311 | `21311_150` | T4 | 30101 | 30102 | 30103 |
+| I4 | 21316 | `21316_150` | T4 | 30201 | 30202 | 30203 |
+
+| ID | Objective | Initial equilibria | Steps | Z stabilization |
 | --- | --- | --- | ---: | --- |
-| T1 | Regulate magnetic-axis radius R, vertical position Z and plasma current Ip | 23372, 21747_lin | 400 | Model via VS |
-| T2 | Maintain a divertor configuration by tracking Ip, Rmin, Rmax and elongation | 23372, 21747_lin | 400 | Internal PID |
-| T3 | Reach and maintain an XPT configuration with four valid X-points and three scalar targets | 23372, 21747_lin | 400 | Internal PID |
-| T4 | Track time-varying Ip, Rmin, Rmax and elongation through a ramp and flat-top | 21311_150, 21316_150 | 350 | Internal PID |
+| T1 | Regulate magnetic-axis radius R, vertical position Z and plasma current Ip | I1, I2 | 400 | Model via VS |
+| T2 | Maintain a divertor configuration by tracking Ip, Rmin, Rmax and elongation | I1, I2 | 400 | Internal PID |
+| T3 | Reach and maintain an XPT configuration with four valid X-points and three scalar targets | I1, I2 | 400 | Internal PID |
+| T4 | Track time-varying Ip, Rmin, Rmax and elongation through a ramp and flat-top | I3, I4 | 350 | Internal PID |
 
 Each step represents 1 ms. The simulator waits for each decision. These experiments measure tracking in simulation and make no claim about real-time operation. Use the schema and task ID together when exchanging records.
 

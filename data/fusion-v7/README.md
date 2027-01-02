@@ -6,7 +6,7 @@ This directory contains frozen English questions, evaluator targets, a shared st
 | --- | ---: | --- |
 | [core](panels/core/) | 1,595 | Ten tasks. See [counts and group structure](panels/core/summary.json). |
 | [pilot](panels/pilot/) | 100 | Ten questions for each task |
-| [matched](panels/matched/) | 74 | S02 with 37 stable and 37 unstable cases |
+| [matched](panels/matched/) | 74 | S01 with 37 stable and 37 unstable cases |
 | [ablation](panels/ablation/) | 20 | E03 and E04 without actuator replay |
 
 ## Core composition
@@ -20,13 +20,13 @@ This directory contains frozen English questions, evaluator targets, a shared st
 | E05 | 200 | 200 discharges | 67 channel, 67 gap and 66 group masks |
 | E06 | 200 | 100 discharges | 136 L-mode and 64 H-mode windows |
 | E07 | 200 | 100 discharges | 152 negative and 48 positive ELM windows |
-| S02 | 74 | 46 parent equilibria | Matched DCON stability cases |
-| S03 | 81 | 43 parent equilibria | Toroidal mode numbers 1, 2 and 3 with 46, 27 and 8 cases |
-| S04 | 40 | 1 parent equilibrium | JOREK tearing-mode evolution stratified by resistivity and viscosity |
+| S01 | 74 | 46 parent equilibria | Matched DCON stability cases |
+| S02 | 81 | 43 parent equilibria | Toroidal mode numbers 1, 2 and 3 with 46, 27 and 8 cases |
+| S03 | 40 | 1 parent equilibrium | JOREK tearing-mode evolution stratified by resistivity and viscosity |
 
 ## Files and isolation
 
-Each panel has corresponding `questions/<task>.jsonl` and `private/<task>.jsonl` files. The word `private` marks evaluator-only content inside this distributed package. Keep those files, IDs, metadata and baselines out of the model context. Supply only the system text and question payload. For S04, [the shared mesh](assets/tear_circ_199.json) must pass its SHA-256 check before inline use. FUABench handles this automatically. The [standalone helper](sim_upgrade.py) also supports inlining.
+Each panel has corresponding `questions/<task>.jsonl` and `private/<task>.jsonl` files. The word `private` marks evaluator-only content inside this distributed package. Keep those files, IDs, metadata and baselines out of the model context. Supply only the system text and question payload. For S03, [the shared mesh](assets/tear_circ_199.json) must pass its SHA-256 check before inline use. FUABench handles this automatically. The [standalone helper](sim_upgrade.py) also supports inlining.
 
 The [counts](counts.json), [validation records](validation.json) and [independent controls](independent-controls.json) include metadata for the separate full collection. Use the core summary for the bundled default. [SHA256SUMS](SHA256SUMS) covers the bundled data and asset files.
 
@@ -43,7 +43,7 @@ Replace the example ID with a real panel ID. A row can appear at most once. Unkn
 ```bash
 python data/fusion-v7/score.py answers.jsonl --panel core
 python data/fusion-v7/score.py pilot-a.jsonl pilot-b.jsonl --panel pilot
-python data/fusion-v7/score.py matched.jsonl --panel matched --tasks S02
+python data/fusion-v7/score.py matched.jsonl --panel matched --tasks S01
 python data/fusion-v7/score.py ablation.jsonl --panel ablation --tasks E03 E04
 ```
 

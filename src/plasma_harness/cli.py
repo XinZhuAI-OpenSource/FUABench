@@ -9,14 +9,19 @@ from plasma_bench.prompts import instructions
 from plasma_bench.protocol import STRATEGIES
 
 from .prompts import render
-from .study import CLIENTS, SEED_SETS, TASKS, Episode, build_case, describe, select
+from .study import CLIENTS, EQUILIBRIA, LEGACY_SEEDS, SEED_SETS, TASKS, Episode, build_case, describe, select
 
 
 def _case_options(parser, *, single):
     parser.add_argument("--task", choices=TASKS, required=single)
-    parser.add_argument("--shot", help="Equilibrium identifier")
+    initial = parser.add_mutually_exclusive_group()
+    initial.add_argument("--shot", help="HFM shot identifier, e.g. 21747_lin")
+    initial.add_argument("--equilibrium", type=str.upper, choices=EQUILIBRIA, help="Initial equilibrium in the paper")
     parser.add_argument("--strategy", choices=STRATEGIES, default="A1" if single else None)
-    parser.add_argument("--seed-set", choices=SEED_SETS, default="seed0" if single else None)
+    parser.add_argument(
+        "--seed-set", choices=SEED_SETS, default="seed01" if single else None,
+        type=lambda value: LEGACY_SEEDS.get(value, value),
+    )
     parser.add_argument("--profile", choices=PROFILES, default="high" if single else None)
     if single:
         parser.add_argument("--steps", type=int, help="Shorten a case for validation")
@@ -75,6 +80,8 @@ def execute(args):
 
         return doctor(args.client, args.effort or CLIENTS[args.client].efforts[0])
 
+    if args.equilibrium is not None:
+        args.shot = EQUILIBRIA[args.equilibrium]
     if args.action in {"plan", "study"}:
         fields = ("client", "effort", "task", "shot", "strategy", "seed_set", "profile")
         episodes = select(**{key: getattr(args, key) for key in fields})

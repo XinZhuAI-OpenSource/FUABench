@@ -711,10 +711,10 @@
         }
       }
     },
-    "S02": {
+    "S01": {
       "n": 10,
       "groups": 10,
-      "data_sha256": "93bc46266945c3c426bf8f4c7932ad62038e04fdeb1711dc581d62de76aa310d",
+      "data_sha256": "2e18dadf67fb1688a4a9d4150acc28271198ca5d8cbdbf0b4e20c626f74b5c97",
       "oracle": 100.0,
       "empty": 0,
       "controls": {
@@ -805,10 +805,10 @@
         "zero_mode_score": 75.0
       }
     },
-    "S03": {
+    "S02": {
       "n": 10,
       "groups": 10,
-      "data_sha256": "f4c8554279104d617bd0dfa50a75304b7f8b7e13d565aee3c7f045131a102a8e",
+      "data_sha256": "423f4f90c4eb1cd42fc18b7eb1e949ab29ee617147f9bc128f871f06af07dc12",
       "oracle": 100.0,
       "empty": 0,
       "controls": {
@@ -868,10 +868,10 @@
         }
       }
     },
-    "S04": {
+    "S03": {
       "n": 10,
       "groups": 1,
-      "data_sha256": "409f56f58aea4930d72e0f1f7eaea09cc1aae13f6133e4199a6a7543cd08f97f",
+      "data_sha256": "6e125c5b686cfca65bf1766b318b13591106847d98d3e585f38474415552f30a",
       "oracle": 100.0,
       "empty": 0,
       "controls": {
@@ -1101,10 +1101,10 @@
     }
   },
   "matched": {
-    "S02": {
+    "S01": {
       "n": 74,
       "groups": 46,
-      "data_sha256": "7cfb9406a4029652221b47232ceff76622a852d4fea351593b4bfe7694a09b1c",
+      "data_sha256": "4c114c53f4f99201b32dca0bb9271cd3efeeb0cfbf8f6bcf62a4ce1c56102567",
       "oracle": 100.0,
       "empty": 0,
       "controls": {
@@ -2159,7 +2159,7 @@
         }
       }
     },
-    "S02": {
+    "S01": {
       "n": 200,
       "groups": 54,
       "data_sha256": "4ef1475878f58341c9b9d38c57d3c8775814ea23119a364b3da5e89748fb9e62",
@@ -2253,7 +2253,7 @@
         "zero_mode_score": 75.0
       }
     },
-    "S03": {
+    "S02": {
       "n": 200,
       "groups": 43,
       "data_sha256": "0e8c70ab2d27d8888df92bcc88f4c8c5c3b443931306a6aa5351b384ca6d6756",
@@ -2316,7 +2316,7 @@
         }
       }
     },
-    "S04": {
+    "S03": {
       "n": 200,
       "groups": 1,
       "data_sha256": "c34666890aeb7c224ec95840a36a6b6acabab0ff99f2d620e6cede0da9b72072",

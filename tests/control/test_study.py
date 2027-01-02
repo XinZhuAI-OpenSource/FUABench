@@ -31,7 +31,7 @@ def test_roster_matches_client_study():
     assert len({row["prompt_sha256"] for row in rows}) == 24
     assert len({row["system_sha256"] for row in rows}) == 6
     assert Counter(row["profile"] for row in rows) == {"high": 432, "half": 72, "zero": 72}
-    assert Counter(row["seed_set"] for row in rows) == {"seed0": 192, "seed2": 192, "seed3": 192}
+    assert Counter(row["seed_set"] for row in rows) == {"seed01": 192, "seed02": 192, "seed03": 192}
 
     high = [("A1", "high"), ("A2", "high"), ("A3", "high")]
     conditions = [
@@ -44,7 +44,7 @@ def test_roster_matches_client_study():
         (client, version, effort, strategy, profile, seed_set, task, shot)
         for client, version, efforts, pairs in conditions
         for effort, (strategy, profile), seed_set, (task, shot) in product(
-            efforts, pairs, ("seed0", "seed2", "seed3"), cases
+            efforts, pairs, ("seed01", "seed02", "seed03"), cases
         )
     }
     fields = ("client", "client_version", "effort", "strategy", "profile", "seed_set", "task", "shot")
@@ -66,7 +66,7 @@ def test_offline_plan_points_to_simulator_contact(monkeypatch):
     "filters,count",
     [
         ([], 576),
-        (["--client", "codex-cli", "--strategy", "A1", "--profile", "high", "--seed-set", "seed0"], 24),
+        (["--client", "codex-cli", "--strategy", "A1", "--profile", "high", "--seed-set", "seed01"], 24),
     ],
 )
 def test_study_dispatch_matches_plan(filters, count, monkeypatch, tmp_path):
@@ -135,9 +135,9 @@ def test_plan_and_preview_do_not_make_output_or_require_clients(monkeypatch, tmp
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     single = ["run", "--client", "codex-cli", "--task", "T3", "--shot", "21747_lin"]
     row = command(*single)["roster"][0]
-    assert row["seed_set"] == "seed0" and row["seed"] == 20201 and row["registered"] is True
+    assert row["seed_set"] == "seed01" and row["seed"] == 20201 and row["registered"] is True
     assert row["effort"] == "ultra"
-    assert command(*single, "--seed-set", "seed2")["roster"][0]["seed"] == 20202
+    assert command(*single, "--seed-set", "seed02")["roster"][0]["seed"] == 20202
     assert command("plan", "--client", "deepseek-harness", "--task", "T4", "--brief")["episodes"] == 54
     args = [
         "study",
@@ -150,7 +150,7 @@ def test_plan_and_preview_do_not_make_output_or_require_clients(monkeypatch, tmp
         "--effort",
         "high",
         "--seed-set",
-        "seed0",
+        "seed01",
     ]
     assert command(*args)["episodes"] == 2
     with pytest.raises(ValueError, match="cover"):
@@ -176,3 +176,26 @@ def test_control_entry_points_work_outside_checkout(tmp_path):
     plans = [json.loads(subprocess.check_output(cmd + args, cwd=tmp_path)) for cmd in [primary, short]]
     assert plans[0] == plans[1] and plans[0]["episodes"] == 36
     assert set(plans[0]["by_client"]) == set(CLIENTS)
+
+
+@pytest.mark.parametrize(
+    "task,initial,shot,base",
+    [("T1", "I1", "21747_lin", 20200), ("T3", "I2", "23372", 20100),
+     ("T4", "I3", "21311_150", 30100), ("T4", "I4", "21316_150", 30200)],
+)
+def test_equilibrium_and_paired_seeds(task, initial, shot, base):
+    for i, name in enumerate(("seed01", "seed02", "seed03"), 1):
+        args = ("plan", "--task", task, "--seed-set", name)
+        rows = command(*args, "--equilibrium", initial)["roster"]
+        assert rows == command(*args, "--shot", shot)["roster"]
+        assert {(r["initial_equilibrium"], r["shot"], r["seed_set"], r["seed"]) for r in rows} == {
+            (initial, shot, name, base + i)
+        }
+
+
+def test_paper_equilibrium_must_match_task():
+    with pytest.raises(ValueError):
+        command("plan", "--task", "T4", "--equilibrium", "I1")
+    with pytest.raises(ValueError):
+        command("prompt", "--task", "T3", "--equilibrium", "I3")
+    assert command("plan", "--seed-set", "seed0", "--brief")["by_seed_set"] == {"seed01": 192}

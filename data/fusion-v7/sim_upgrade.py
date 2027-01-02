@@ -1,4 +1,4 @@
-"""Self-contained S04 static-mesh inlining helper for FusionBench-v7."""
+"""Self-contained S03 static-mesh inlining helper for FusionBench-v7."""
 from pathlib import Path
 import copy
 import hashlib
@@ -9,10 +9,10 @@ ASSET = 'assets/tear_circ_199.json'
 
 
 def inline_question(q, root=None):
-    """Return a fresh self-contained model question with verified S04 static_mesh."""
+    """Return a fresh self-contained model question with verified S03 static_mesh."""
     out = copy.deepcopy(q)
     p = out['payload']
-    if p['task'] == 'S04' and 'static_mesh' not in p:
+    if p['task'] == 'S03' and 'static_mesh' not in p:
         ref = p.pop('attachment')
         if ref['path'] != ASSET:
             raise ValueError('unrecognized shared attachment: ' + str(ref['path']))

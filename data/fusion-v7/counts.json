@@ -132,20 +132,36 @@
       }
     }
   },
-  "S02": {
+  "S01": {
     "n": 200,
     "groups": 54,
     "variants": {
-      "S02": 200
+      "S01": 200
     },
     "panels": {
       "matched": {
         "n": 74,
         "groups": 46,
         "variants": {
-          "S02": 74
+          "S01": 74
         }
       },
+      "pilot": {
+        "n": 10,
+        "groups": 10,
+        "variants": {
+          "S01": 10
+        }
+      }
+    }
+  },
+  "S02": {
+    "n": 200,
+    "groups": 43,
+    "variants": {
+      "S02": 200
+    },
+    "panels": {
       "pilot": {
         "n": 10,
         "groups": 10,
@@ -157,32 +173,16 @@
   },
   "S03": {
     "n": 200,
-    "groups": 43,
+    "groups": 1,
     "variants": {
       "S03": 200
     },
     "panels": {
       "pilot": {
         "n": 10,
-        "groups": 10,
-        "variants": {
-          "S03": 10
-        }
-      }
-    }
-  },
-  "S04": {
-    "n": 200,
-    "groups": 1,
-    "variants": {
-      "S04": 200
-    },
-    "panels": {
-      "pilot": {
-        "n": 10,
         "groups": 1,
         "variants": {
-          "S04": 10
+          "S03": 10
         }
       }
     }

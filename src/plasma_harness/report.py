@@ -13,7 +13,7 @@ from plasma_bench.ramp import environment, scoring
 
 from .bridge import fingerprint
 from .prompts import digest, render
-from .study import SEED_SETS, TASK_SCHEMA, Episode, build_case
+from .study import INITIAL_BY_SHOT, LEGACY_SEEDS, SEED_SETS, TASK_SCHEMA, Episode, build_case
 
 
 def _read(path):
@@ -201,6 +201,12 @@ def verify(folder: Path):
     counters = {}
     if not synthetic:
         expected = Episode(manifest["client"], manifest["effort"], seed_set, case).describe()
+        # Old journals stored only the shot and the original name of the seed set.
+        # Check both against the independently recovered shot and numerical seed.
+        if "initial_equilibrium" not in manifest and manifest.get("seed_set") in LEGACY_SEEDS:
+            expected.pop("initial_equilibrium")
+            if LEGACY_SEEDS[manifest["seed_set"]] == seed_set:
+                expected["seed_set"] = manifest["seed_set"]
         if any(manifest.get(key) != value for key, value in expected.items()):
             raise ValueError("Experiment settings changed")
         if (folder / "prompt.txt").read_text(encoding="utf-8") != render(case):
@@ -227,6 +233,8 @@ def verify(folder: Path):
     return dict(
         run_id=manifest["run_id"],
         kind=label,
+        initial_equilibrium=INITIAL_BY_SHOT[case.shot],
+        seed_set=seed_set,
         client=manifest.get("client"),
         model=manifest.get("model"),
         effort=manifest.get("effort"),
