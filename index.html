@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#060d14">
-  <meta name="description" content="Can a language model control a simulated tokamak plasma? Explore FUABench, replay the experiments, and compare GPT, DeepSeek and task-specific reinforcement learning controllers.">
+  <meta name="description" content="Explore how language models predict plasma behavior and control a simulated tokamak. Compare 1,595 fusion questions and replay 576 control episodes.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="FUABench — Can an LLM control plasma?">
-  <meta property="og:description" content="An interactive benchmark for direct, closed-loop control of simulated tokamak plasmas. Four tasks, seven voltage channels and a one-millisecond simulation step.">
+  <meta property="og:title" content="FUABench — Plasma prediction and control">
+  <meta property="og:description" content="One observation or a closed feedback loop. Explore ten physics prediction tasks and four tokamak control tasks.">
   <meta property="og:url" content="https://xinzhuai-opensource.github.io/FUABench/">
   <meta property="og:image" content="https://xinzhuai-opensource.github.io/FUABench/assets/art/share.png">
   <meta property="og:image:width" content="1200">
@@ -22,14 +22,19 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="prediction.css">
   <script defer src="assets/data/index.js"></script>
   <script defer src="assets/data/intervals.js"></script>
+  <script defer src="assets/prediction/leaderboard.js"></script>
+  <script defer src="language.js"></script>
   <script defer src="site.js"></script>
   <script defer src="motion.js"></script>
   <script defer src="surface.js"></script>
   <script defer src="replay.js"></script>
   <script defer src="decision.js"></script>
   <script defer src="results.js"></script>
+  <script defer src="prediction-charts.js"></script>
+  <script defer src="prediction.js"></script>
 </head>
 <body>
 <a href="#content" class="skip">Skip to content</a>
@@ -63,6 +68,8 @@
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M1 12h5l3-10 5 20 3-10h6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-earth" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-predict" viewBox="0 0 24 24"><path d="M3 19V4m0 15h18M6 14l4-5 4 3"/><path stroke-dasharray="2 3" d="M14 12l5-7"/><circle cx="19" cy="5" r="1.5"/></symbol>
   </defs>
 </svg>
 <header class="mast" id="mast">
@@ -70,13 +77,16 @@
     <a class="brand" href="#overview" aria-label="FUABench home"><img src="assets/brand/FUABench.png" alt="FUABench" width="410" height="84"></a>
     <nav aria-label="Main navigation" id="nav">
       <a href="#overview" aria-current="location">Overview</a>
-      <a href="#replay">Replay</a>
+      <a href="#prediction">Prediction</a>
+      <a href="#replay">Control</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
-      <a href="#team">Team</a>
+      <a href="#team">Paper</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn slim outline" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" aria-label="Read the paper (opens in a new tab)">Read paper <svg class="ic"><use href="#i-ext"/></svg></a>
+      <a class="btn slim outline" data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener" aria-label="Read the paper (opens in a new tab)">Read paper <svg class="ic"><use href="#i-ext"/></svg></a>
+      <a class="btn slim outline" id="nav-code" href="https://github.com/XinZhuAI-OpenSource/FUABench" target="_blank" rel="noopener" aria-label="Code on GitHub (opens in a new tab)"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>Code</span></a>
+      <label class="language" translate="no"><svg class="ic" aria-hidden="true"><use href="#i-earth"/></svg><span id="lang-short">EN</span><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select></label>
       <button class="icon-button" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -88,11 +98,11 @@
     <div class="wrap stage">
       <div class="hero-copy">
         <div class="overline"><span class="emitter" aria-hidden="true"></span>Fusion Use Agent Benchmark</div>
-        <h1 id="hero-title">Can an LLM<br>control <em>plasma?</em></h1>
-        <p>FUABench tests whether language models can steer a simulated tokamak plasma by choosing voltages for seven control channels.</p>
+        <h1 id="hero-title">Can an LLM<br><em class="forecast">predict</em> and<br><em>control</em> plasma?</h1>
+        <p>Compare model predictions with measured plasma behavior. Then watch each agent adjust seven voltages to steer a simulated tokamak.</p>
         <div class="actions">
-          <a class="btn primary" href="#instrument" id="hero-play"><svg class="ic"><use href="#i-play"/></svg>Replay a shot</a>
-          <a class="btn outline" href="#results">Explore results<svg class="ic"><use href="#i-down"/></svg></a>
+          <a class="btn primary forecast-action" href="#prediction"><svg class="ic"><use href="#i-predict"/></svg>Explore prediction</a>
+          <a class="btn outline" href="#instrument" id="hero-play"><svg class="ic"><use href="#i-play"/></svg>Replay control</a>
         </div>
       </div>
       <figure class="scene" id="scene" aria-label="Interactive tokamak illustration">
@@ -120,25 +130,89 @@
     </div>
     <div class="wrap">
       <dl class="numbers">
-        <div><dt>Main episodes</dt><dd>432</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-episodes"></g></svg></div>
-        <div><dt>Control tasks</dt><dd>4</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-tasks"></g></svg></div>
-        <div><dt>Voltage channels</dt><dd>7</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-channels"></g></svg></div>
-        <div><dt>Simulation step</dt><dd>1<span> ms</span></dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-step"></g></svg></div>
+        <div><dt>Core questions</dt><dd>1,595</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-episodes"></g></svg></div>
+        <div><dt>Prediction tasks</dt><dd>10</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-tasks"></g></svg></div>
+        <div><dt>Control tasks</dt><dd>4</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-channels"></g></svg></div>
+        <div><dt>Control episodes</dt><dd>576</dd><svg class="stat-art" viewBox="0 0 64 58" aria-hidden="true"><g id="stat-step"></g></svg></div>
       </dl>
     </div>
   </section>
-  <noscript><div class="wrap fallback">JavaScript is required for interactive replays. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">Read the paper</a> or <a href="assets/data/FUABench-episodes.csv">download the episode data</a>.</div></noscript>
+  <noscript><div class="wrap fallback">JavaScript is required for interactive replays. <a data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener">Read the paper</a> or <a href="assets/data/FUABench-episodes.csv">download the episode data</a>.</div></noscript>
+
+  <section class="section prediction" id="prediction" aria-labelledby="prediction-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span>01</span> Prediction · P0</div>
+          <h2 id="prediction-title">From signals to predictions<span>.</span></h2>
+          <p>Each question gives a model one set of observations. Seven tasks use MAST data and three use simulations. Each model answers without tools or feedback.</p>
+        </div>
+        <a class="btn slim outline" href="assets/prediction/prediction-results.csv" download="prediction-results.csv"><svg class="ic"><use href="#i-download"/></svg>Task scores</a>
+      </div>
+      <div class="p-board">
+        <div class="p-heading">
+          <div><h3>Core leaderboard</h3><p class="note">1,595 questions × 7 settings · 11,165 responses</p></div>
+          <div class="segmented" id="pred-measures" role="group" aria-label="Leaderboard metric">
+            <button aria-pressed="true">Score</button><button aria-pressed="false">Coverage</button>
+          </div>
+        </div>
+        <div id="pred-compact"></div>
+        <div id="pred-matrix"></div>
+        <div class="p-legend"><p class="note" id="pred-how"></p><span><i></i>Task leader</span></div>
+      </div>
+      <div class="p-case" id="prediction-examples" aria-labelledby="example-title">
+        <div class="p-case-intro">
+          <div><div class="subhead">100 selected examples</div><h3 id="example-title">Inspect a prediction</h3></div>
+          <p class="note">Examples are selected by GPT-6.3 max performance on each task. All seven settings use the same three strong, four typical and three weak cases. Scores above use the entire core panel.</p>
+        </div>
+        <div class="p-workspace">
+          <div class="p-config">
+            <label><span>Prediction task</span><select id="pred-task"></select></label>
+            <label><span>Model setting</span><select id="pred-model"></select></label>
+            <div id="pred-cases" role="group" aria-label="Selected examples"></div>
+          </div>
+          <div class="p-question"><div id="pred-brief"></div><button class="text-link" id="pred-answer" aria-pressed="true"></button></div>
+          <div class="p-tools">
+            <div class="p-tabs" role="group" id="pred-views" aria-label="Example view">
+              <button aria-pressed="true">Comparison</button>
+              <button aria-pressed="false">Model input</button>
+              <button aria-pressed="false">Context</button>
+              <button aria-pressed="false">JSON</button>
+            </div>
+            <button id="pred-export" class="text-link"><svg class="ic"><use href="#i-download"/></svg>Example JSON</button>
+          </div>
+          <div id="pred-content" aria-busy="true"></div>
+          <div id="pred-live" role="status" class="sr-only"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="section replay" aria-labelledby="replay-title" id="replay">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <div class="eyebrow"><span>01</span> Episode replay</div>
+          <div class="eyebrow"><span>02</span> Control · Episode replay</div>
           <h2 id="replay-title">Inside a discharge<span>.</span></h2>
           <p>Choose a task. Scrub through a recorded simulation to see how the plasma responded to the agent’s voltage requests.</p>
         </div>
         <button class="btn outline slim" data-library><svg class="ic"><use href="#i-grid"/></svg>Browse 576 episodes</button>
       </div>
+      <details class="pairing" id="initial-equilibria">
+        <summary><svg class="ic"><use href="#i-grid"/></svg><span>Initial equilibria and paired seeds</span><svg class="ic"><use href="#i-down"/></svg></summary>
+        <div class="pairing-body">
+          <p>Each initial equilibrium comes from an EXL-50U discharge. Select a seed set to match disturbances across runs. The table gives the numerical seed sent to the simulator for each pair.</p>
+          <div class="pair-scroll"><table>
+          <thead><tr><th>Initial</th><th>Shot</th><th>HFM identifier</th><th>Tasks</th><th>seed01</th><th>seed02</th><th>seed03</th></tr></thead>
+          <tbody>
+            <tr><th>I1</th><td>21747</td><td>21747_lin</td><td>T1–T3</td><td>20201</td><td>20202</td><td>20203</td></tr>
+            <tr><th>I2</th><td>23372</td><td>23372</td><td>T1–T3</td><td>20101</td><td>20102</td><td>20103</td></tr>
+            <tr><th>I3</th><td>21311</td><td>21311_150</td><td>T4</td><td>30101</td><td>30102</td><td>30103</td></tr>
+            <tr><th>I4</th><td>21316</td><td>21316_150</td><td>T4</td><td>30201</td><td>30202</td><td>30203</td></tr>
+          </tbody>
+          </table></div>
+        </div>
+      </details>
       <div id="task-tabs" class="task-tabs" role="group" aria-label="Featured episodes by task">
         <button aria-pressed="true"><span>T1</span>Axis &amp; current</button>
         <button aria-pressed="false"><span>T2</span>Fixed shape</button>
@@ -192,7 +266,7 @@
 
   <section class="section method" id="method" aria-labelledby="method-title">
     <div class="wrap">
-      <div class="eyebrow"><span>02</span> How it works</div>
+      <div class="eyebrow"><span>03</span> Control · Method</div>
       <div class="split-heading">
         <h2 id="method-title">One loop<span>.</span><br>Three ways to act<span>.</span></h2>
         <p>The agent reads measurements and targets, then requests seven voltages. The simulation pauses while the agent reasons. Each valid request advances the plasma by one or more 1&nbsp;ms steps.</p>
@@ -224,9 +298,9 @@
           <p>At 286 ms the agent detects all four X-points, where contours of equal magnetic flux cross. Both pairs are close to their target positions. The secondary pair still misses its flux target.</p>
           <div class="actions">
             <button class="btn slim outline" id="inspect-case"><svg class="ic"><use href="#i-wave"/></svg>Inspect at 286 ms</button>
-            <a class="text-link" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">Appendix E <svg class="ic"><use href="#i-ext"/></svg></a>
+            <a class="text-link" data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener">Appendix E <svg class="ic"><use href="#i-ext"/></svg></a>
           </div>
-          <p class="note">Shot 21747_lin · Seed 20201 · High · xhigh</p>
+          <p class="note">I1 · #21747 · seed01 · High · xhigh</p>
         </div>
         <div class="decision-plot">
           <div class="segmented" id="case-tabs" role="group" aria-label="Inspect a single decision">
@@ -242,7 +316,7 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <div class="eyebrow"><span>03</span> Results explorer</div>
+          <div class="eyebrow"><span>04</span> Control · Results</div>
           <h2 id="results-title">Where does control hold<span>?</span></h2>
           <p>GPT holds steady targets for much of the discharge. Keeping four X-points in place and tracking a moving target prove harder.</p>
         </div>
@@ -291,7 +365,7 @@
             <div><h3>SR · Survival</h3><p>Executed steps divided by planned steps. A simulation can run for the full interval and still miss every joint target.</p></div>
             <div><h3>S<sub>100</sub> · Tracking score</h3><p>Each in-tolerance target earns 1 / (1 + (error / tolerance)²) per step. The total is scaled to 100 using all planned steps and targets.</p></div>
           </div>
-          <p>Failed and unexecuted steps earn zero tracking credit. Missing and out-of-tolerance values earn zero for their target. The initial state is excluded. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener">See the scoring rules ↗</a></p>
+          <p>Failed and unexecuted steps earn zero tracking credit. Missing and out-of-tolerance values earn zero for their target. The initial state is excluded. <a data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener">See the scoring rules ↗</a></p>
         </details>
       </div>
 
@@ -320,11 +394,11 @@
           <div class="map-keys">
             <span>All targets met</span><span id="map-partial"></span><span id="map-out"></span><span>Unexecuted</span>
           </div>
-          <div class="map-grid" id="map-grid" role="group" aria-label="GPT A1 episodes matched by shot, seed and effort"></div>
+          <div class="map-grid" id="map-grid" role="group" aria-label="GPT A1 episodes matched by initial equilibrium, seed set and effort"></div>
           <div id="map-tip" class="mono"></div>
           <div class="map-caption">
-            <p>Each row matches the same shot, seed and effort. Select a point on a strip to inspect that millisecond. Use the arrow keys and Enter with a keyboard.</p>
-            <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" class="text-link">Read the analysis <svg class="ic"><use href="#i-ext"/></svg></a>
+            <p>Each row matches the same initial equilibrium, seed set and effort. Select a point on a strip to inspect that millisecond. Use the arrow keys and Enter with a keyboard.</p>
+            <a data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener" class="text-link">Read the analysis <svg class="ic"><use href="#i-ext"/></svg></a>
           </div>
         </div>
       </details>
@@ -338,7 +412,7 @@
           <div><span>Simulation update</span><b>1–4 <small>ms</small></b></div>
           <div><span>GPT</span><b>4.366–5.684 <small>s</small></b></div>
           <div><span>DeepSeek</span><b>5.734–19.367 <small>s</small></b></div>
-          <p class="note">Range of median read-to-submit times across nine configurations per agent, including client overhead. <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" id="timing-link">Table 5 ↗</a></p>
+          <p class="note">Range of median read-to-submit times across nine configurations per agent, including client overhead. <a data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener" id="timing-link">Table 5 ↗</a></p>
         </div>
       </article>
     </div>
@@ -347,14 +421,15 @@
   <section class="section team" id="team" aria-labelledby="team-title">
     <div class="wrap team-grid">
       <div class="paper-visual">
-        <a data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener" aria-label="Read the FUABench paper (opens in a new tab)">
+        <a data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener" aria-label="Read the FUABench paper (opens in a new tab)">
           <img src="assets/art/paper.png" width="1224" height="1584" alt="First page of the FUABench research paper" loading="lazy">
           <span class="paper-badge"><svg class="ic"><use href="#i-ext"/></svg></span>
         </a>
       </div>
       <div>
-        <div class="eyebrow"><span>04</span> Paper &amp; team</div>
+        <div class="eyebrow"><span>05</span> Paper &amp; team</div>
         <h2 id="team-title">FUABench: Benchmarking LLM Agents for Direct Tokamak Plasma Control</h2>
+        <p class="preprint mono">arXiv:2612.49909 &nbsp; · &nbsp; cs.AI &nbsp; · &nbsp; 2026</p>
         <p class="authors">
           <span>Yuanpan Zhu<sup>1,2,3,*</sup></span>
           <span>Yushuai Cui<sup>1,2,4,*</sup></span>
@@ -388,7 +463,7 @@
         </details>
         <p class="note author-note">* Equal contribution &nbsp; · &nbsp; † Corresponding authors &nbsp; <a href="mailto:wuyang@xinzhu-ai.com.cn">Yang Wu</a> and <a href="mailto:yuewang@bza.edu.cn">Yue Wang</a></p>
         <div class="actions">
-          <a class="btn primary" data-paper href="https://github.com/XinZhuAI-OpenSource/FUABench/blob/main/FUABench.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg>Read paper<svg class="ic end"><use href="#i-ext"/></svg></a>
+          <a class="btn primary" data-paper href="http://arxiv.org/abs/2612.49909" target="_blank" rel="noopener"><svg class="ic"><use href="#i-file"/></svg>Read paper<svg class="ic end"><use href="#i-ext"/></svg></a>
           <button class="btn outline" id="cite"><svg class="ic"><use href="#i-quote"/></svg>Cite paper</button>
           <a class="btn outline" id="code-link" href="https://github.com/XinZhuAI-OpenSource/FUABench" target="_blank" rel="noopener" aria-label="Code on GitHub (opens in a new tab)"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>Code<svg class="ic end" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </div>
@@ -432,7 +507,7 @@
   <div class="list-caption"><strong id="count" aria-live="polite"></strong><button class="text-link" id="clear-filter"><svg class="ic"><use href="#i-reset"/></svg>Reset filters</button></div>
   <div class="table-holder" id="table-holder">
     <table class="run-list"><thead><tr>
-      <th scope="col">Task</th><th scope="col">Agent</th><th scope="col">Protocol</th><th scope="col">Effort</th><th scope="col">Measurement</th><th scope="col">Shot</th><th scope="col">Seed</th><th scope="col">Steps</th><th scope="col" title="Joint tracking rate">Q</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Replay</span></th>
+      <th scope="col">Task</th><th scope="col">Agent</th><th scope="col">Protocol</th><th scope="col">Effort</th><th scope="col">Measurement</th><th scope="col">Equilibrium</th><th scope="col">Seed set</th><th scope="col">Steps</th><th scope="col" title="Joint tracking rate">Q</th><th scope="col">Outcome</th><th scope="col"><span class="sr-only">Replay</span></th>
     </tr></thead><tbody id="library-rows"></tbody></table>
     <div id="empty-list" hidden>No episodes match this combination. Try another filter.</div>
   </div>
@@ -447,7 +522,10 @@
   title = {{FUABench}: Benchmarking {LLM} Agents for Direct Tokamak Plasma Control},
   author = {Zhu, Yuanpan and Cui, Yushuai and Bai, Chao and Deng, Guohong and Liu, Heng and Yang, Jie and Ding, Siqi and Shi, Guoyang and Wang, Xuanhe and Chen, Zhengyuan and Wu, Yang and Wang, Yue},
   year = {2026},
-  note = {Research manuscript}
+  eprint = {2612.49909},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.49909}
 }</pre>
   <div class="dialog-foot">
     <button class="text-link" id="download-bib"><svg class="ic"><use href="#i-download"/></svg>Download .bib</button>

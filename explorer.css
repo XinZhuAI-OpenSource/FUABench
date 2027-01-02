@@ -551,7 +551,7 @@ th{font-size:12px;font-weight:500;color:var(--muted)}
  .map-id span:first-child{grid-column:1/-1}
  .map-id span:first-child:empty{display:none}
  .map-head .map-id span{display:none}
- .map-head .map-id::before{content:'Shot / Seed / Effort'}
+ .map-head .map-id::before{content:'Initial / Seed / Effort'}
  .map-row{gap:9px}
  .map-set{min-height:27px}
  .map-strip canvas{height:21px}

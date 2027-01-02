@@ -43,7 +43,7 @@
     stroke([project(0,-1.32,0),project(0,1.32,0)],'#87c7cf74',1,[2,5]);
     if(frame.geo.some(x=>x===null)){
       ctx.font='14px Geist,monospace';ctx.textAlign='center';ctx.fillStyle='#deeaf0';
-      ctx.fillText('Boundary unavailable',w/2,h/2);
+      ctx.fillText(window.FUA.trans('Boundary unavailable'),w/2,h/2);
       return;
     }
     const shape=Array.from({length:32},(_,i)=>({r:frame.geo[2*i],z:frame.geo[2*i+1]}));
@@ -148,7 +148,7 @@
   $('surface-open').addEventListener('click',()=>{
     if(!frame||!run)return;
     reset();select(0);
-    $('surface-run').textContent=['T'+run.t,run.agent,run.protocol,run.effort,run.condition,'Shot '+run.shot,'Seed '+run.seed].join(' · ');
+    $('surface-run').textContent=['T'+run.t,run.agent,run.protocol,run.effort,run.condition,run.initial+' · #'+parseInt(run.shot),run.seedSet].join(' · ');
     pane.append($('playback'));pane.showModal();pane.scrollTop=0;
     sync(run,frame);fit();
   });

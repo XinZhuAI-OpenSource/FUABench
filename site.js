@@ -67,7 +67,7 @@
   };
   const refresh=()=>{if(!pending){ pending=true;requestAnimationFrame(mark); }};
   addEventListener('scroll',refresh,{passive:true});
-  addEventListener('resize',()=>{ if(innerWidth>760) toggleMenu(false); refresh(); });
+  addEventListener('resize',()=>{ if(innerWidth>1020) toggleMenu(false); refresh(); });
   mark();
 
   // Small line drawings used with the four experiment counts.

@@ -110,7 +110,7 @@
   }
   function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
   function label(c,text,x,y,align='center',color=muted){
-    c.fillStyle=color;c.textAlign=align;c.fillText(text,x,y);
+    c.fillStyle=color;c.textAlign=align;c.fillText(app.trans(text),x,y);
   }
   function drawGeometry(f){
     const [c,w,h]=context(boundary);
@@ -368,7 +368,7 @@
       (run.t===4?'Chart time starts at 150 ms. ':'')+'The curves show this episode only.';
     $('run-q').textContent=format(run.q)+'%';
     $('run-goal').textContent=goals[run.t];
-    $('run-id').innerHTML='<strong>T'+run.t+' · '+run.agent+'</strong>'+[run.protocol,run.effort,run.condition+' noise','Shot '+run.shot,'Seed '+run.seed].map(s=>'<span>'+s+'</span>').join('');
+    $('run-id').innerHTML='<strong>T'+run.t+' · '+run.agent+'</strong>'+[run.protocol,run.effort,run.condition+' noise',run.initial+' · #'+parseInt(run.shot),run.seedSet].map(s=>'<span>'+s+'</span>').join('');
     variant=0;configureSignal();
     $('run-csv').disabled=false;$('surface-open').disabled=false;
     showFrame(pendingPlay?0:run.t===3?Math.max(0,frames.findIndex(f=>f.hit)):Math.floor(run.steps*.38));
@@ -437,8 +437,8 @@
     const namesFor=prefix=>fields[run.t].map(key=>prefix+key+('_'+names[key][1]).replace('µWb/rad','uWb_per_rad').replace(/_$/,''));
     const xpCols=run.t===3?['secondary_upper','primary_upper','primary_lower','secondary_lower'].flatMap(x=>['R','Z'].map(coord=>x+'_'+coord+'_m')):[];
     const header=['step','time_ms','joint_hit','cumulative_joint_ms',...voltageNames(run).map(x=>'requested_'+x.replace('–','_')+'_V'),
-      ...coilNames.map(x=>'sent_to_HFM_'+x+'_V'),...namesFor('true_'),...namesFor('measured_'),...namesFor('reference_'),...namesFor('tolerance_'),...xpCols];
-    const rows=frames.map(f=>[f.step,shotClock(run)+f.step,f.step?Number(f.hit):null,f.joint,...f.v,...f.applied,...f.truth,...f.observed,...f.target,...fields[run.t].map(k=>names[k][2]),...f.xp]);
+      ...coilNames.map(x=>'sent_to_HFM_'+x+'_V'),...namesFor('true_'),...namesFor('measured_'),...namesFor('reference_'),...namesFor('tolerance_'),...xpCols,'initial_equilibrium','shot','seed_set','seed'];
+    const rows=frames.map(f=>[f.step,shotClock(run)+f.step,f.step?Number(f.hit):null,f.joint,...f.v,...f.applied,...f.truth,...f.observed,...f.target,...fields[run.t].map(k=>names[k][2]),...f.xp,run.initial,run.shot,run.seedSet,run.seed]);
     download('FUABench-T'+run.t+'-episode-'+run.id+'.csv',csv([header,...rows]));
   });
 })();

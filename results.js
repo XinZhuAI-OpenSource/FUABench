@@ -88,17 +88,17 @@
     $('map-partial').textContent=x?'Four X-points, incomplete tracking':'Current in range, shape incomplete';
     $('map-out').textContent=states[1];
     const byKey=r=>[r.shot,r.seed,r.effort].join('|');
-    const rows=cases.filter(r=>r.condition==='High').sort((a,b)=>a.shot.localeCompare(b.shot)||a.seed-b.seed||efforts.GPT.indexOf(a.effort)-efforts.GPT.indexOf(b.effort));
+    const rows=cases.filter(r=>r.condition==='High').sort((a,b)=>a.initial.localeCompare(b.initial)||a.seedSet.localeCompare(b.seedSet)||efforts.GPT.indexOf(a.effort)-efforts.GPT.indexOf(b.effort));
     grid.replaceChildren();
     const row=document.createElement('div');row.className='map-row map-head';
-    row.innerHTML='<div class="map-id"><span>Shot</span><span>Seed</span><span>Effort</span></div>'+conditions.map(c=>'<div>'+c+'</div>').join('');
+    row.innerHTML='<div class="map-id"><span>Initial</span><span>Seed</span><span>Effort</span></div>'+conditions.map(c=>'<div>'+c+'</div>').join('');
     grid.append(row);
     const hint='T'+t+'  ·  '+clock+'–'+(clock+length)+' ms  ·  Select a strip to open the replay';
     tip.textContent=hint;
     rows.forEach((base,i)=>{
       const group=document.createElement('div');
       group.className='map-row map-set'+(i%3?'':' seed-start');
-      group.innerHTML='<div class="map-id"><span>'+(i%9?'':base.shot)+'</span><span>'+(i%3?'':base.seed)+'</span><span>'+base.effort+'</span></div>';
+      group.innerHTML='<div class="map-id"><span>'+(i%9?'':base.initial)+'</span><span>'+(i%3?'':base.seedSet)+'</span><span>'+base.effort+'</span></div>';
       conditions.forEach(condition=>{
         const r=cases.find(s=>s.condition===condition&&byKey(s)===byKey(base));
         const bits=atob(window.FUA.intervals[r.id]);
@@ -109,7 +109,7 @@
         for(let k=0;k<r.planned;k++){c.fillStyle=colors[state(k)];c.fillRect(k,0,1,1);}
         const button=document.createElement('button');
         button.className='map-strip';button.append(canvas);
-        const title='T'+t+', '+condition+', shot '+r.shot+', seed '+r.seed+', '+r.effort;
+        const title='T'+t+', '+condition+', '+r.initial+' (#'+parseInt(r.shot)+'), '+r.seedSet+', '+r.effort;
         button.setAttribute('aria-label','Inspect '+title);
         button.setAttribute('aria-describedby','map-tip');
         let ms=Math.max(1,Math.floor(r.steps*.5));
@@ -121,7 +121,7 @@
           ms=clamp(n,1,length);
           group.style.setProperty('--cursor',(ms-.5)*100/length+'%');
           group.classList.add('tracking');
-          tip.textContent=condition+' · Shot '+r.shot+' · Seed '+r.seed+' · '+r.effort+' · '+(ms+clock)+' ms · '+states[state(ms-1)]+(ms>r.steps?' (open final state)':'');
+          tip.textContent=condition+' · '+r.initial+' (#'+parseInt(r.shot)+') · '+r.seedSet+' · '+r.effort+' · '+(ms+clock)+' ms · '+states[state(ms-1)]+(ms>r.steps?' (open final state)':'');
         }
         const blur=()=>{group.classList.remove('tracking');tip.textContent=hint;};
         button.addEventListener('focus',()=>mark(ms));
@@ -162,7 +162,7 @@
   const filters=[
     ['t','Task',tasks],['agent','Agent',['GPT','DeepSeek']],['protocol','Protocol',protocols.slice(1)],
     ['effort','Effort',[...efforts.GPT,...efforts.DeepSeek]],['condition','Measurement',conditions],
-    ['shot','Shot',[...new Set(runs.map(r=>r.shot))].sort()],['seed','Seed',[...new Set(runs.map(r=>r.seed))].sort()],
+    ['initial','Equilibrium',['I1','I2','I3','I4']],['seedSet','Seed set',['seed01','seed02','seed03']],
     ['status','Outcome',Object.keys(status)],['sort','Sort by',['Episode ID','Joint tracking ↓','Joint tracking ↑','Survival ↓','Score ↓']]
   ];
   const inputs={};
@@ -170,7 +170,7 @@
     const wrap=document.createElement('label');wrap.innerHTML='<span>'+title+'</span><span class="select-label"><select></select></span>';
     const select=wrap.querySelector('select');inputs[key]=select;select.id='filter-'+key;
     if(key!=='sort')select.append(new Option('All',''));
-    for(const x of options)select.append(new Option(key==='t'?'T'+x:key==='status'?status[x]:String(x),String(x)));
+    for(const x of options)select.append(new Option(key==='t'?'T'+x:key==='status'?status[x]:key==='initial'?x+' · '+parseInt(runs.find(r=>r.initial===x).shot):String(x),String(x)));
     select.addEventListener('change',()=>applyFilters());
     $('library-filters').append(wrap);
   }
@@ -197,8 +197,8 @@
     $('page-prev').disabled=page===0;$('page-next').disabled=page>=pages-1;
     $('filter-download').disabled=!rows.length;$('empty-list').hidden=!!rows.length;
     $('library-rows').innerHTML=chunk.map(r=>{
-      const label='Episode '+r.id+', T'+r.t+', '+r.agent+', '+r.protocol+', '+r.effort+', '+r.condition+', shot '+r.shot+', seed '+r.seed;
-      const cells=['T'+r.t,r.agent,r.protocol,r.effort,r.condition,r.shot,r.seed,r.steps+'/'+r.planned,display(r.q)+'%',status[r.status]];
+      const label='Episode '+r.id+', T'+r.t+', '+r.agent+', '+r.protocol+', '+r.effort+', '+r.condition+', '+r.initial+' (#'+parseInt(r.shot)+'), '+r.seedSet;
+      const cells=['T'+r.t,r.agent,r.protocol,r.effort,r.condition,r.initial+' · '+parseInt(r.shot),r.seedSet,r.steps+'/'+r.planned,display(r.q)+'%',status[r.status]];
       return '<tr data-id="'+r.id+'" title="'+label+'">'+cells.map((value,i)=>'<td class="cell-'+i+'">'+value+'</td>').join('')+
         '<td class="cell-action"><button class="icon-button small" aria-label="'+(r.steps?'Replay ':'Inspect initial state of ')+label+'">'+icon(r.steps?'play':'eye')+'</button></td></tr>';
     }).join('');
@@ -220,8 +220,8 @@
     $('play').focus({preventScroll:true});
   });
   $('filter-download').addEventListener('click',()=>{
-    const header=['episode','task','agent','measurement','protocol','effort','shot','seed','status','executed_ms','planned_ms','joint_ms','Q_percent','SR_percent','S100'];
-    const body=rows.map(r=>[r.id,'T'+r.t,r.agent,r.condition,r.protocol,r.effort,r.shot,r.seed,r.status,r.steps,r.planned,r.hits,r.q,r.sr,r.score]);
+    const header=['episode','task','agent','measurement','protocol','effort','shot','seed','status','executed_ms','planned_ms','joint_ms','Q_percent','SR_percent','S100','initial_equilibrium','seed_set'];
+    const body=rows.map(r=>[r.id,'T'+r.t,r.agent,r.condition,r.protocol,r.effort,r.shot,r.seed,r.status,r.steps,r.planned,r.hits,r.q,r.sr,r.score,r.initial,r.seedSet]);
     download('FUABench-selection-'+rows.length+'.csv',csv([header,...body]));
   });
 })();
