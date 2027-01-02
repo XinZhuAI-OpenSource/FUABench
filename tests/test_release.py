@@ -28,7 +28,7 @@ def test_control_protocol_fingerprint():
     encoded = json.dumps(describe(roster())["roster"], sort_keys=True, separators=(",", ":"))
     assert (
         hashlib.sha256(encoded.encode()).hexdigest()
-        == "5f21f976591446bf0a858d0b0e628d4d0711c419c43c7ce8d340de92225a61e1"
+        == "f8009df5b7eac3c22df04a434e83ccb10c819852e5ad14f373a79189788eccb6"
     )
 
 
@@ -45,3 +45,51 @@ def test_prediction_table_matches_frozen_tasks():
         assert int(row["questions"]) == counts[row["task"]]
         assert 0 <= float(row["score_0_100"]) <= 100
         assert 0 <= float(row["coverage_fraction"]) <= 1
+
+
+def test_track_ii_tables_share_the_same_questions_and_scores():
+    """Check the overlap between the extended P0 and supervised comparisons."""
+
+    def read(name):
+        with (ROOT / "docs" / name).open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    p0 = {
+        (r["task"], r["setting"].replace("GPT-6.3 ", "GPT ").lower()): r
+        for r in read("prediction-results.csv")
+    }
+    rows = read("track2-scores.csv")
+    scores = {(r["task"], r["configuration"]): r for r in rows}
+    llms = {"GPT Ultra", "GPT Max", "GPT xhigh", "DeepSeek low", "DeepSeek high", "DeepSeek max"}
+    trained = {"Linear", "LightGBM", "MLP"}
+    assert len(rows) == len(scores) == 90
+    assert scores.keys() == {(task, model) for task in TASKS for model in llms | trained}
+    counts = {t: int(p0[t, "gpt max"]["questions"]) for t in TASKS}
+    for (task, model), row in scores.items():
+        assert int(row["questions"]) == counts[task]
+        assert 0 <= float(row["score"]) <= 100
+        if model in llms:
+            reference = p0[task, model.lower()]
+            assert abs(float(row["score"]) - float(reference["score_0_100"])) < 1e-7
+            assert int(row["valid_answers"]) == round(float(reference["coverage_fraction"]) * counts[task])
+        else:
+            assert int(row["valid_answers"]) == counts[task]
+
+    curves = read("track2-learning.csv")
+    assert len(curves) == 180
+    for task in TASKS:
+        sizes = set()
+        for method in trained:
+            series = sorted(
+                (r for r in curves if r["task"] == task and r["method"] == method),
+                key=lambda r: int(r["budget_index"]),
+            )
+            assert [int(r["budget_index"]) for r in series] == list(range(1, 7))
+            sizes.add(tuple(float(r["mean_training_groups"]) for r in series))
+            assert all(0 <= float(r["score"]) <= 100 for r in series)
+            assert all(r["seeds"] == "3" and float(r["score_sd"]) >= 0 for r in series[:-1])
+            assert series[-1]["seeds"] == "1" and series[-1]["score_sd"] == ""
+            assert abs(float(series[-1]["score"]) - float(scores[task, method]["score"])) < 0.001
+        assert len(sizes) == 1
+        schedule = sizes.pop()
+        assert tuple(sorted(set(schedule))) == schedule

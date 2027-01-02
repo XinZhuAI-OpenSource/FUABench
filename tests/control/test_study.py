@@ -27,6 +27,7 @@ def test_roster_matches_client_study():
     assert study["by_task"] == dict.fromkeys(TASKS, 144)
     assert study["episodes"] == 576 and study["max_decisions"] == 139536
     rows = study["roster"]
+    assert study["equilibrium_time_ms"] == {"I1": 300, "I2": 300, "I3": 150, "I4": 150}
     assert all(row["registered"] for row in rows)
     assert len({row["prompt_sha256"] for row in rows}) == 24
     assert len({row["system_sha256"] for row in rows}) == 6
@@ -187,6 +188,7 @@ def test_equilibrium_and_paired_seeds(task, initial, shot, base):
     for i, name in enumerate(("seed01", "seed02", "seed03"), 1):
         args = ("plan", "--task", task, "--seed-set", name)
         rows = command(*args, "--equilibrium", initial)["roster"]
+        assert {r["equilibrium_time_ms"] for r in rows} == {150 if initial in ("I3", "I4") else 300}
         assert rows == command(*args, "--shot", shot)["roster"]
         assert {(r["initial_equilibrium"], r["shot"], r["seed_set"], r["seed"]) for r in rows} == {
             (initial, shot, name, base + i)

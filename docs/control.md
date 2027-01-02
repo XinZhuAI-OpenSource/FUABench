@@ -32,12 +32,18 @@ The runner executes episodes serially to keep simulator resource use bounded. Wa
 
 Use the labels from §4.1 and Table 1 of the [control paper](http://arxiv.org/abs/2612.49909). Each row identifies the physical discharge and its HFM initialization. Each column from `seed01` to `seed03` contains one of the three numerical environment seeds for that row.
 
-| Initial equilibrium | EXL-50U shot | HFM identifier | Tasks | seed01 | seed02 | seed03 |
-| --- | ---: | --- | --- | ---: | ---: | ---: |
-| I1 | 21747 | `21747_lin` | T1–T3 | 20201 | 20202 | 20203 |
-| I2 | 23372 | `23372` | T1–T3 | 20101 | 20102 | 20103 |
-| I3 | 21311 | `21311_150` | T4 | 30101 | 30102 | 30103 |
-| I4 | 21316 | `21316_150` | T4 | 30201 | 30202 | 30203 |
+| Initial equilibrium | EXL-50U shot | Sample time | HFM identifier | Tasks | seed01 | seed02 | seed03 |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: |
+| I1 | 21747 | 300 ms | `21747_lin` | T1–T3 | 20201 | 20202 | 20203 |
+| I2 | 23372 | 300 ms | `23372` | T1–T3 | 20101 | 20102 | 20103 |
+| I3 | 21311 | 150 ms | `21311_150` | T4 | 30101 | 30102 | 30103 |
+| I4 | 21316 | 150 ms | `21316_150` | T4 | 30201 | 30202 | 30203 |
+
+**Two clocks.** The sample time is measured from the start of the original EXL-50U discharge. I1 and I2 use equilibria at 300 ms. I3 and I4 use equilibria at 150 ms. The simulation clock runs from 0 to 400 ms on T1–T3 and from 150 to 500 ms on T4. The gallery displays elapsed time from the start of each simulation, with zero at the initial state.
+
+Plans and reports store the source discharge timestamp in `equilibrium_time_ms`. When reading an older record without that field, the verifier derives it from the verified shot. The control targets, step limits and numerical seed values remain unchanged.
+
+The [interactive gallery](https://xinzhuai-opensource.github.io/FUABench/#gallery) displays the recorded boundary and true plasma current, with extra signals for the selected task. **Voltages** shows all seven requests. Use **Filter episodes** for a specific shot, seed set or outcome and **View in gallery** to keep the selection and order. The animated task icons are schematics. The gallery and replay use recorded samples.
 
 Use either `--equilibrium I1` or `--shot 21747_lin` to select the same initialization. Omit both to keep all eligible initializations in a study plan. The roster and report retain both names, the paired seed label and the numerical seed. The following preview selects T3 from I1 with environment seed 20202.
 

@@ -160,6 +160,14 @@ def test_read_submit_and_recompute(tmp_path, isolated, monkeypatch, task, strate
     manifest = path.with_name("manifest.json")
     original = manifest.read_text()
     old = json.loads(original)
+    timestamp = 150 if task == "T4" else 300
+    assert summary["episodes"][0]["equilibrium_time_ms"] == timestamp
+    assert old.pop("equilibrium_time_ms") == timestamp
+    manifest.write_text(json.dumps({**old, "equilibrium_time_ms": timestamp + 1}))
+    with pytest.raises(ValueError, match="equilibrium time"):
+        report([study])
+    manifest.write_text(json.dumps(old))
+    assert report([study])["episodes"] == summary["episodes"]
     assert old.pop("initial_equilibrium") == ("I3" if task == "T4" else "I2")
     old["seed_set"] = "seed2"
     manifest.write_text(json.dumps(old))

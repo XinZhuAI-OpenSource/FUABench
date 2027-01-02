@@ -2,9 +2,20 @@
 
 The `fusion-v1` track evaluates a single independent prediction for each frozen observation. The runner sends exactly two messages, the English system instructions and one serialized public payload. Each question starts with an empty conversational history. No simulator, control client or physics solver is required.
 
+## Model comparison
+
+The [Track II results](https://xinzhuai-opensource.github.io/FUABench/#prediction-results) compare GPT at Ultra, Max and xhigh, DeepSeek at low, high and max, and three supervised methods. The panel contains 1,400 questions from 451 MAST discharges plus 74 DCON, 81 GPEC and 40 JOREK questions. The [paired case studies](https://xinzhuai-opensource.github.io/FUABench/#case-studies) show two selected examples per task. Each plot identifies the quantity and unit. The animated task icons are schematic.
+
+- [Task scores](track2-scores.csv) contains ten rows per configuration. Each row reports the question count, number of valid answers and calibrated task score. Average the ten scores equally and compute differences before rounding. Invalid responses incur a penalty. A zero component score includes predictions at or below its baseline.
+- [Learning curves](track2-learning.csv) contains six training sizes for each supervised method and task. Each point pools predictions from five held-out folds. The first five sizes report the mean and standard deviation over three subsampling seeds. The full training pool is evaluated once, so its standard deviation is blank. The last point matches the corresponding task score within reporting precision.
+
+The supervised comparison uses linear regression or classification models, LightGBM and a multilayer perceptron trained on features from the same observation inputs. Each fold holds out entire MAST discharges for E01–E07, equilibrium families for S01–S02 and parameter combinations for S03. Training pools can include groups outside the evaluation panel. The CSV files report evaluation results. The prediction runner below evaluates language models and does not train these supervised models.
+
 ## Published P0 results
 
-The [Prediction explorer](https://xinzhuai-opensource.github.io/FUABench/#prediction) includes the complete 10 × 7 score table and 100 selected comparisons. The [machine-readable results](prediction-results.csv) give the core count, calibrated score, response coverage and signed skill for each task and model setting. Each setting was evaluated on all 1,595 questions. Average the ten task scores with equal weights to recover the leaderboard mean. Invalid responses reduce coverage. The selected examples illustrate individual predictions and cannot reproduce the leaderboard by themselves.
+The extended P0 table adds GPT-6.3 medium. The other six settings share identical questions, task scores, scoring rules and valid response counts across both tables. The comparison reports valid answers as counts. The P0 leaderboard reports the unweighted mean of ten per-task coverage percentages. For example, GPT Max has 1,594 valid answers across 1,595 questions. Its single invalid answer falls in S02, which has 81 questions. Its mean task coverage is `(9 + 80/81) / 10 = 99.88%` after rounding.
+
+The [Prediction explorer](https://xinzhuai-opensource.github.io/FUABench/#p0-results) includes the complete 10 × 7 score table and 100 selected comparisons. The [machine-readable results](prediction-results.csv) give the core count, calibrated score, response coverage and signed skill for each task and model setting. Each setting was evaluated on all 1,595 questions. Average the ten task scores with equal weights to recover the leaderboard mean. Invalid responses reduce coverage. The selected examples illustrate individual predictions and cannot reproduce the leaderboard by themselves.
 
 E01–E07 use experimental observations. S01, S02 and S03 use DCON, GPEC and JOREK respectively. Use the task IDs and question IDs from this revision together, including in answer files. Older simulation panels numbered these three tasks one position higher. The new prefixes preserve the question suffixes, reference values and scoring rules. Keep each panel with its corresponding scorer when comparing archived runs.
 

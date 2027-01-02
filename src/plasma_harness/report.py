@@ -13,7 +13,7 @@ from plasma_bench.ramp import environment, scoring
 
 from .bridge import fingerprint
 from .prompts import digest, render
-from .study import INITIAL_BY_SHOT, LEGACY_SEEDS, SEED_SETS, TASK_SCHEMA, Episode, build_case
+from .study import EQUILIBRIUM_TIME_MS, INITIAL_BY_SHOT, LEGACY_SEEDS, SEED_SETS, TASK_SCHEMA, Episode, build_case
 
 
 def _read(path):
@@ -197,10 +197,18 @@ def verify(folder: Path):
     ):
         raise ValueError("Case or observation instructions changed")
     synthetic = manifest["synthetic"]
+    initial = INITIAL_BY_SHOT[case.shot]
+    snapshot = EQUILIBRIUM_TIME_MS[initial]
+    if manifest.get("equilibrium_time_ms", snapshot) != snapshot:
+        raise ValueError("Incorrect equilibrium time for the EXL-50U discharge")
     events = []
     counters = {}
     if not synthetic:
         expected = Episode(manifest["client"], manifest["effort"], seed_set, case).describe()
+        # Earlier archives predate the discharge timestamp. Recover it from
+        # the verified shot rather than treating it as elapsed control time.
+        if "equilibrium_time_ms" not in manifest:
+            expected.pop("equilibrium_time_ms")
         # Old journals stored only the shot and the original name of the seed set.
         # Check both against the independently recovered shot and numerical seed.
         if "initial_equilibrium" not in manifest and manifest.get("seed_set") in LEGACY_SEEDS:
@@ -233,7 +241,8 @@ def verify(folder: Path):
     return dict(
         run_id=manifest["run_id"],
         kind=label,
-        initial_equilibrium=INITIAL_BY_SHOT[case.shot],
+        initial_equilibrium=initial,
+        equilibrium_time_ms=snapshot,
         seed_set=seed_set,
         client=manifest.get("client"),
         model=manifest.get("model"),

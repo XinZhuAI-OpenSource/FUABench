@@ -20,6 +20,9 @@ BATCH_ORDER = ("T2", "T1", "T4", "T3")
 # archived batches differs from the order of the equilibria in the paper.
 EQUILIBRIA = {"I1": "21747_lin", "I2": "23372", "I3": "21311_150", "I4": "21316_150"}
 INITIAL_BY_SHOT = {shot: name for name, shot in EQUILIBRIA.items()}
+# Time in the experimental EXL-50U discharge from which HFM was initialized.
+# This provenance is independent of the simulation clock and control horizon.
+EQUILIBRIUM_TIME_MS = {"I1": 300, "I2": 300, "I3": 150, "I4": 150}
 LEGACY_SEEDS = {"seed0": "seed01", "seed2": "seed02", "seed3": "seed03"}
 SEED_SETS = {
     "seed01": {"23372": 20101, "21747_lin": 20201, "21311_150": 30101, "21316_150": 30201},
@@ -86,6 +89,7 @@ class Episode:
             effort=self.effort,
             task=c.task,
             initial_equilibrium=INITIAL_BY_SHOT[c.shot],
+            equilibrium_time_ms=EQUILIBRIUM_TIME_MS[INITIAL_BY_SHOT[c.shot]],
             shot=c.shot,
             strategy=c.strategy,
             profile=c.profile,
@@ -152,6 +156,10 @@ def describe(episodes, *, brief=False):
         by_client=dict(Counter(row["client"] for row in rows)),
         by_task=dict(Counter(row["task"] for row in rows)),
         by_equilibrium=dict(Counter(row["initial_equilibrium"] for row in rows)),
+        equilibrium_time_ms={
+            name: EQUILIBRIUM_TIME_MS[name] for name in EQUILIBRIA
+            if any(row["initial_equilibrium"] == name for row in rows)
+        },
         by_seed_set=dict(Counter(row["seed_set"] for row in rows)),
         max_decisions=sum(row["max_decisions"] for row in rows),
         simulator=simulator_spec(),
