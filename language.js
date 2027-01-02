@@ -4,7 +4,7 @@
   'use strict';
   const A=window.FUA;
   const dictionary=new Map(Object.entries({
-  "Watch agents steer a simulated tokamak with seven voltages. Compare their predictions with plasma measurements and physics simulations.": "回放智能体如何调节七路电压，在托卡马克仿真中控制等离子体。再将模型预测与实测数据和物理仿真结果对照。",
+  "Watch agents steer a simulated tokamak with seven voltages. Compare their predictions with plasma measurements and physics simulations.": "观看托卡马克仿真回放，了解大模型如何通过调节七路电压控制等离子体。对照实测数据与物理仿真结果，检验模型的预测精度。",
   "Explore control": "探索控制任务",
   "The sampling time is measured from the start of the original EXL-50U discharge. The simulation clock spans 0–400 ms for T1–T3 and 150–500 ms for T4. Each seed column lists the value used by HFM.": "取样时刻从 EXL-50U 原始放电起点计算。仿真回放的时间轴为 T1–T3 的 0–400 ms 和 T4 的 150–500 ms。种子列为实际传给 HFM 的数值。",
   "Sampling time": "取样时刻",
@@ -72,7 +72,6 @@
   "and": "与",
   "control": "控制",
   "plasma?": "等离子体？",
-  "Compare model predictions with measured plasma behavior. Then watch each agent adjust seven voltages to steer a simulated tokamak.": "将模型预测与实测数据对照，再回放智能体如何调节七路电压，在托卡马克仿真中控制等离子体。",
   "Explore prediction": "探索预测任务",
   "Replay control": "回放控制实验",
   "Interactive tokamak illustration": "可交互的托卡马克概念图",
@@ -230,7 +229,6 @@
   "Read the FUABench paper (opens in a new tab)": "阅读 FUABench 论文（新标签页）",
   "First page of the FUABench research paper": "FUABench 论文首页",
   "Paper & team": "论文与团队",
-  "FUABench: Benchmarking LLM Agents for Direct Tokamak Plasma Control": "FUABench：大语言模型智能体直接控制托卡马克等离子体的评测基准",
   "Zhongguancun Academy": "中关村学院",
   "All author affiliations": "全部作者单位",
   "School of Computer Science and Technology, Tianjin University": "天津大学计算机科学与技术学院",
